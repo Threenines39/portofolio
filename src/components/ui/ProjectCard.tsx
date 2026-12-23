@@ -44,7 +44,7 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
           </div>
         </div>
         <div className="hidden h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-white/10 sm:block">
-          <MediaPlaceholder src={p.thumbnail} alt={`Thumbnail ${p.title}`} dark variant={index} />
+          <MediaPlaceholder src={p.preview?.src} alt="" dark variant={index} className="object-left-top" />
         </div>
         <motion.span
           animate={{ rotate: open ? 180 : 0 }}
@@ -80,6 +80,34 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
                 <p className="eyebrow text-[0.65rem] text-slate-400">Project Overview</p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">{p.overview}</p>
               </div>
+
+              {p.preview && (
+                <figure>
+                  <p className="eyebrow text-[0.65rem] text-slate-400">Design Preview</p>
+                  <a
+                    href={p.preview.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 block overflow-hidden rounded-xl border border-white/10 bg-white/5 transition hover:border-violet-400/50"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.preview.src}
+                      alt={p.preview.caption}
+                      width={p.preview.width}
+                      height={p.preview.height}
+                      loading="lazy"
+                      className="h-auto w-full"
+                    />
+                  </a>
+                  <figcaption className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
+                    {p.preview.caption}
+                    <span className="inline-flex items-center gap-0.5 text-violet-300">
+                      Click to open full size <ArrowUpRight className="h-3 w-3" />
+                    </span>
+                  </figcaption>
+                </figure>
+              )}
 
               <div>
                 <p className="eyebrow text-[0.65rem] text-slate-400">My Contributions</p>

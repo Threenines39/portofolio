@@ -9,8 +9,14 @@ import { Icon } from "@/components/ui/Icon";
 
 export function ContactSection() {
   return (
-    <section id="contact" className="mx-auto max-w-6xl scroll-mt-8 px-6 pt-24 md:px-12 md:pt-28">
-      <SectionHeader align="center" gradientBar={false} eyebrow="Contact" title="Let's Connect." />
+    <section id="contact" className="mx-auto max-w-6xl scroll-mt-8 px-6 py-24 md:px-12 md:py-28">
+      <SectionHeader
+        align="center"
+        gradientBar={false}
+        eyebrow="Contact"
+        title="Let's Connect."
+        subtitle="Have a UI/UX project or internship in mind? I'd be glad to talk."
+      />
 
       <div className="mx-auto mt-12 grid max-w-4xl gap-5 sm:grid-cols-2">
         {contacts.map((c, i) => (
@@ -43,34 +49,23 @@ export function ContactSection() {
         ))}
       </div>
 
-      {/* Final CTA */}
+      {/* Ringkasan ajakan: satu tombol email + status ketersediaan */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-40px" }}
         transition={{ duration: 0.6 }}
-        className="mx-auto max-w-2xl py-24 text-center"
+        className="mt-10 flex flex-col items-center gap-4"
       >
-        <span className="mx-auto mb-8 block h-px w-24 bg-plum/30" />
-        <p className="eyebrow text-[0.65rem] text-violet-deep/80">✨ Open to Opportunities ✨</p>
-        <h2 className="mt-4 text-[clamp(2rem,3.8vw,3.25rem)] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink">
-          Have a Project or Internship in Mind?
-        </h2>
-        <p className="mx-auto mt-4 max-w-lg text-[0.95rem] leading-relaxed text-body/80">
-          Whether it&apos;s UI/UX design, system analysis, software testing, or an internship
-          opportunity, I&apos;d be glad to connect.
-        </p>
         <a
           href={`mailto:${profile.email}`}
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-plum px-6 py-3 text-sm font-semibold text-white shadow-[0_15px_30px_-12px_rgba(59,7,100,0.6)] transition hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-plum-deep"
+          className="inline-flex items-center gap-2 rounded-full bg-plum px-6 py-3 text-sm font-semibold text-white shadow-[0_15px_30px_-12px_rgba(59,7,100,0.6)] transition hover:-translate-y-0.5 hover:bg-plum-deep"
         >
-          <Mail className="h-4 w-4" /> {profile.email} <ArrowUpRight className="h-4 w-4" />
+          <Mail className="h-4 w-4" /> Email me directly <ArrowUpRight className="h-4 w-4" />
         </a>
-        <p className="mt-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-plum/20 bg-white/50 px-3.5 py-1.5 font-mono text-[0.65rem] text-plum">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald" /> {profile.availabilityText}
-          </span>
-        </p>
+        <span className="inline-flex items-center gap-2 rounded-full border border-plum/20 bg-white/50 px-3.5 py-1.5 font-mono text-[0.65rem] text-plum">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald" /> {profile.availabilityText}
+        </span>
       </motion.div>
     </section>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navLinks, profile } from "@/data/portfolio";
@@ -10,6 +10,33 @@ export function FloatingNavbar() {
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+
+  // Scroll-spy: tandai section yang sedang melewati garis tengah layar.
+  useEffect(() => {
+    const sections = navLinks
+      .map((l) => document.querySelector<HTMLElement>(l.href))
+      .filter((el): el is HTMLElement => el !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(`#${entry.target.id}`);
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    sections.forEach((el) => observer.observe(el));
+    // Kembali ke "tanpa penanda" saat berada di hero.
+    const hero = document.getElementById("top");
+    const heroObserver = new IntersectionObserver(([entry]) => entry.isIntersecting && setActive(null), {
+      rootMargin: "-50% 0px -50% 0px",
+    });
+    if (hero) heroObserver.observe(hero);
+    return () => {
+      observer.disconnect();
+      heroObserver.disconnect();
+    };
+  }, []);
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
@@ -35,7 +62,8 @@ export function FloatingNavbar() {
             <li key={l.href}>
               <a
                 href={l.href}
-                className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[0.8rem] text-slate-300 transition hover:bg-white/10 hover:text-white lg:px-3"
+                aria-current={active === l.href ? "location" : undefined}
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[0.8rem] text-slate-300 transition hover:bg-white/10 hover:text-white aria-[current]:bg-white/15 aria-[current]:text-white lg:px-3"
               >
                 <Icon name={l.icon} className="hidden h-3.5 w-3.5 lg:block" />
                 {l.label}
@@ -85,7 +113,8 @@ export function FloatingNavbar() {
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-slate-200 hover:bg-white/10"
+                  aria-current={active === l.href ? "location" : undefined}
+                  className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-slate-200 hover:bg-white/10 aria-[current]:bg-white/10 aria-[current]:text-white"
                 >
                   <Icon name={l.icon} className="h-4 w-4" /> {l.label}
                 </a>

@@ -1,7 +1,6 @@
 import { FloatingNavbar } from "@/components/layout/FloatingNavbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { IntroSection } from "@/components/sections/IntroSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { Tour3DSection } from "@/components/sections/Tour3DSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
@@ -15,7 +14,6 @@ export default function Home() {
       <FloatingNavbar />
       <main>
         <HeroSection />
-        <IntroSection />
         <AboutSection />
         <Tour3DSection />
         <SkillsSection />

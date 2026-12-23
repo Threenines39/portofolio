@@ -9,7 +9,8 @@ type Cat = (typeof projectCategories)[number];
 
 export function ProjectsSection() {
   const [cat, setCat] = useState<Cat>("All");
-  const [openId, setOpenId] = useState<string | null>(projects[0]?.id ?? null);
+  // Semua kartu tertutup di awal; pengunjung membuka sendiri kartu yang ingin dilihat.
+  const [openId, setOpenId] = useState<string | null>(null);
   const list = cat === "All" ? projects : projects.filter((p) => p.categories.includes(cat));
 
   return (
@@ -17,7 +18,7 @@ export function ProjectsSection() {
       <SectionHeader
         eyebrow="Projects"
         title="My Academic Projects."
-        subtitle="Web, mobile and OOP projects from my studies — from requirements and user flows to tested interfaces."
+        subtitle="Web and mobile interfaces from my studies — from user flows and wireframes to tested UI."
       />
 
       <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -40,7 +41,7 @@ export function ProjectsSection() {
           ))}
         </div>
         <p className="font-mono text-xs text-body/70">
-          {list.length} {list.length === 1 ? "project" : "projects"} <span className="mx-2 text-body/30">|</span> Newest first
+          {list.length} {list.length === 1 ? "project" : "projects"} <span className="mx-2 text-body/30">|</span> UI/UX first
         </p>
       </div>
 

@@ -42,7 +42,7 @@ export function SkillsSection() {
               Tech Skills<span className="text-magenta">.</span>
             </>
           }
-          subtitle="The tools, languages and frameworks I use to design, build and test applications."
+          subtitle="Design tools I work in every day, plus the languages and frameworks that keep my designs buildable."
         />
       </div>
       <div className="mx-auto mt-12 max-w-5xl space-y-4">

@@ -56,7 +56,7 @@ export function AboutSection() {
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-2 rounded-full bg-plum px-3.5 py-1.5 text-[0.7rem] font-semibold text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald" /> Open to internships &amp; entry-level roles
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald" /> {profile.availabilityText}
             </span>
             <span className="inline-flex items-center gap-1 text-xs text-body/80">
               <MapPin className="h-3.5 w-3.5" /> {profile.location}

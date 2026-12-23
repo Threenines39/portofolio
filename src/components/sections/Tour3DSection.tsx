@@ -38,7 +38,7 @@ const particles = Array.from({ length: 32 }, (_, i) => ({
   left: `${(13 + i * 37.3) % 100}%`,
   top: `${(23 + i * 61.7 + i * i * 2.3) % 100}%`,
   width: 3 + ((i * 7) % 6),
-  background: ["#6198e7", "#9558db", "#e77fc0", "#3fbaa9"][i % 4],
+  background: ["#a78bfa", "#9558db", "#e77fc0", "#7c3aed"][i % 4],
   animationDuration: `${6 + (i % 5)}s`,
   animationDelay: `-${i * 1.7}s`,
 }));

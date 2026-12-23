@@ -19,7 +19,6 @@
   --color-emerald: #10b981;
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --animate-marquee: marquee var(--marquee-duration, 30s) linear infinite;

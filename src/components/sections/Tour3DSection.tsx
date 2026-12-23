@@ -1,134 +1,174 @@
 "use client";
-import { useMemo, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+
+import { useRef, useState, type CSSProperties } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  clamp,
+  interpolate,
+  motion,
+  useInView,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import { milestones } from "@/data/portfolio";
 import { MediaPlaceholder } from "@/components/ui/MediaPlaceholder";
+import styles from "./Tour3DSection.module.css";
 
-const spring = { type: "spring" as const, stiffness: 120, damping: 20, mass: 1 };
+const count = milestones.length;
+const last = count - 1;
+// Jeda singkat di awal dan akhir lintasan scroll agar kartu pertama/terakhir sempat terlihat diam.
+const scrollRange = [0.06, 0.94];
+const perspective = 1000;
+// Proyeksi pada satu langkah = 1000 / (1000 + 1400), sekitar 42% ukuran depan.
+const spacing = 1.4 * perspective;
+const fade = interpolate([-0.6, -0.35, 0, 1, 2, 3, 4], [0, 1, 1, 0.96, 0.88, 0.78, 0]);
 
-/** Posisi 3D tiap kartu berdasarkan jaraknya dari kartu aktif. */
-function placement(offset: number) {
-  if (offset === 0) return { x: 0, y: 0, z: 0, rotateY: 0, scale: 1, opacity: 1 };
-  if (offset < 0) {
-    // kartu yang sudah lewat: meluncur keluar ke kiri-depan
-    return { x: -620, y: 40, z: 420, rotateY: 28, scale: 1.15, opacity: 0 };
-  }
-  // kartu berikutnya: mengantre makin kecil di belakang-kanan
-  return {
-    x: offset * 150,
-    y: -offset * 36,
-    z: -offset * 420,
-    rotateY: -10,
-    scale: 1,
-    opacity: Math.max(0, 1 - offset * 0.28),
-  };
+function cardOpacity(index: number, distance: number) {
+  // Kartu pertama menutup koridor sampai kamera mulai bergerak.
+  const reveal = index === 0 ? 1 : clamp(0, 1, (index - distance) * 2.5);
+  return reveal * fade(distance);
 }
 
-/**
- * Tumpukan kartu milestone 3D.
- * - Klik kartu depan  → maju ke kartu berikutnya (loop ke awal setelah kartu terakhir).
- * - Klik kartu di belakang → kartu itu langsung dibawa ke depan.
- */
-export function Tour3DSection() {
-  const [index, setIndex] = useState(0);
-  const reduce = useReducedMotion();
-  const n = milestones.length;
+// Sebaran deterministik agar HTML server dan klien sama.
+const particles = Array.from({ length: 32 }, (_, i) => ({
+  left: `${(13 + i * 37.3) % 100}%`,
+  top: `${(23 + i * 61.7 + i * i * 2.3) % 100}%`,
+  width: 3 + ((i * 7) % 6),
+  background: ["#6198e7", "#9558db", "#e77fc0", "#3fbaa9"][i % 4],
+  animationDuration: `${6 + (i % 5)}s`,
+  animationDelay: `-${i * 1.7}s`,
+}));
 
-  const handleSelect = (i: number) => {
-    setIndex((current) => (i === current ? (current + 1) % n : i));
-  };
+type CardProps = {
+  index: number;
+  active: number;
+  camera: MotionValue<number>;
+  onSelect: (index: number) => void;
+};
 
-  // confetti statis (dibuat sekali, deterministik agar aman untuk SSR)
-  const confetti = useMemo(
-    () =>
-      Array.from({ length: 26 }, (_, i) => ({
-        left: `${(i * 37) % 100}%`,
-        top: `${(i * 53) % 100}%`,
-        size: 3 + (i % 4),
-        color: ["#7c3aed", "#06b6d4", "#ec4899", "#8b5cf6"][i % 4],
-        delay: (i % 7) * 0.5,
-      })),
-    []
+function MilestoneCard({ index, active, camera, onSelect }: CardProps) {
+  const milestone = milestones[index];
+  const current = index === active;
+  const visible = cardOpacity(index, index - active) > 0;
+  const side = index % 2 === 0 ? 1 : -1;
+  const lane = index === 0 ? 0 : side;
+  const target = current ? index + 1 : index;
+
+  // Jarak kartu dari kamera: positif = di depan kamera, negatif = sudah dilewati.
+  const depth = useTransform(camera, (position) => index - position);
+  const transform = useTransform(depth, (distance) => {
+    const exit = Math.max(0, -distance);
+    // Sisakan 4vw di tepi layar untuk kartu depan, buka jalur belakang di ponsel.
+    const edge = 46 + clamp(0, 1, distance) * 43;
+    const x = `calc(${lane} * min(85%, ${edge}vw - 50%) + ${side * exit * 64}vw)`;
+    return `translate3d(${x}, 0, ${-distance * spacing}px) rotateY(${-lane * 6}deg)`;
+  });
+  const opacity = useTransform(depth, (distance) => cardOpacity(index, distance));
+
+  return (
+    <motion.article className={styles.card} style={{ transform, opacity }} inert={!visible} aria-hidden={!visible}>
+      <div className={styles.frame}>
+        <div className={styles.photo}>
+          {milestone.image ? (
+            <MediaPlaceholder src={milestone.image} alt={milestone.title} className="object-contain!" />
+          ) : (
+            <span
+              aria-hidden="true"
+              className={styles.illustration}
+              style={{ backgroundPosition: `${(index % 3) * 50}% ${index < 3 ? 0 : 100}%` }}
+            />
+          )}
+          <span className={styles.year}>{milestone.year}</span>
+        </div>
+        <h3>{milestone.title}</h3>
+        <p>{milestone.desc}</p>
+        {target <= last && (
+          <button
+            type="button"
+            aria-label={current ? "Show next milestone" : `Show ${milestone.title}`}
+            onClick={() => onSelect(target)}
+          />
+        )}
+      </div>
+    </motion.article>
   );
+}
+
+export function Tour3DSection() {
+  const track = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const inView = useInView(stage);
+  const reducedMotion = useReducedMotion();
+  const [active, setActive] = useState(0);
+
+  // Progres scroll 0..1 selama section "menempel" di layar, dipetakan ke posisi kamera 0..last.
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const scrolled = useTransform(scrollYProgress, scrollRange, [0, last]);
+  const smooth = useSpring(scrolled, { stiffness: 140, damping: 28, mass: 0.6 });
+  const camera = reducedMotion ? scrolled : smooth;
+
+  useMotionValueEvent(camera, "change", (position) => {
+    setActive(clamp(0, last, Math.round(position)));
+  });
+
+  // Tombol, klik kartu, dan panah keyboard menggulir halaman ke posisi kartu tujuan.
+  const goTo = (index: number) => {
+    const element = track.current;
+    if (!element) return;
+    const target = clamp(0, last, index);
+    const [from, to] = scrollRange;
+    const progress = from + (target / last) * (to - from);
+    const top = element.getBoundingClientRect().top + window.scrollY;
+    const distance = element.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + progress * distance, behavior: reducedMotion ? "auto" : "smooth" });
+  };
 
   return (
     <section
       id="tour"
-      className="relative flex min-h-screen scroll-mt-0 flex-col items-center justify-center gap-6 overflow-hidden py-16"
-      style={{ background: "radial-gradient(ellipse at 50% 50%, #efe9f4 0%, #dfd0ec 75%, #d5c2e3 100%)" }}
+      ref={track}
+      aria-labelledby="tour-title"
+      className={styles.track}
+      style={{ "--count": count } as CSSProperties}
+      onKeyDown={(event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        goTo(active + (event.key === "ArrowLeft" ? -1 : 1));
+      }}
     >
-      {confetti.map((c, i) => (
-        <motion.span
-          key={i}
-          className="absolute rounded-full"
-          style={{ left: c.left, top: c.top, width: c.size, height: c.size, background: c.color, opacity: 0.55 }}
-          animate={reduce ? undefined : { y: [0, -12, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: c.delay }}
-        />
-      ))}
+      <div ref={stage} className={styles.stage}>
+        <div aria-hidden="true" className={styles.particles} data-moving={inView}>
+          {particles.map((style, i) => <span key={i} style={style} />)}
+        </div>
 
-      <div className="relative z-10 rounded-full bg-white/90 px-8 py-3 text-center shadow-[0_10px_30px_-12px_rgba(46,2,73,0.3)]">
-        <p className="eyebrow text-[0.6rem] text-violet-deep/70">Featured Highlights</p>
-        <h2 className="text-xl font-extrabold tracking-tight text-ink md:text-2xl">Milestones &amp; Achievements</h2>
-      </div>
+        <header className={styles.heading}>
+          <p>Featured Highlights</p>
+          <h2 id="tour-title">Milestones &amp; Achievements</h2>
+        </header>
 
-      {/* Panggung 3D */}
-      <div className="relative h-[480px] w-full" style={{ perspective: 1200 }}>
-        {/* pointer-events-none: bidang container (z=0) tidak boleh menutupi kartu di z negatif saat hit-test */}
-        <div className="pointer-events-none absolute inset-0" style={{ transformStyle: "preserve-3d" }}>
-          {milestones.map((m, i) => {
-            let offset = i - index;
-            if (offset < -1) offset += n; // kartu lama kembali mengantre di belakang
-            const p = placement(offset);
-            const visible = offset >= 0;
-            const isFront = offset === 0;
-            return (
-              <motion.article
-                key={m.title}
-                role="button"
-                tabIndex={visible ? 0 : -1}
-                aria-hidden={!visible}
-                aria-label={isFront ? `${m.title} — klik untuk kartu berikutnya` : `Tampilkan ${m.title}`}
-                onClick={() => handleSelect(i)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleSelect(i);
-                  }
-                }}
-                className="group absolute left-1/2 top-1/2 -ml-[130px] -mt-[190px] w-[260px] cursor-pointer rounded-md outline-none"
-                style={{ zIndex: 100 - Math.abs(offset), pointerEvents: visible ? "auto" : "none" }}
-                initial={false}
-                animate={p}
-                transition={reduce ? { duration: 0 } : spring}
-              >
-                {/* lapisan dalam untuk efek hover, agar tidak bentrok dengan transform 3D */}
-                <div className="rounded-md bg-white p-3 pb-5 shadow-[0_30px_60px_-20px_rgba(46,2,73,0.45)] ring-violet/0 transition duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[0_40px_70px_-20px_rgba(46,2,73,0.55)] group-hover:ring-2 group-hover:ring-violet/40 group-focus-visible:ring-2 group-focus-visible:ring-violet">
-                  <div className="relative aspect-[4/5] overflow-hidden bg-slate-100">
-                    <MediaPlaceholder
-                      src={m.image}
-                      alt={m.title}
-                      label="Milestone photo"
-                      variant={i}
-                      className="transition duration-500 group-hover:scale-[1.03]"
-                    />
-                    <span className="absolute right-2 top-2 rounded-full bg-violet px-2 py-0.5 font-mono text-[0.6rem] font-bold text-white">
-                      {m.year}
-                    </span>
-                  </div>
-                  <h3 className="mt-3 text-sm font-bold text-ink">{m.title}</h3>
-                  <p className="mt-1 text-[0.7rem] leading-snug text-body/80">{m.desc}</p>
-                </div>
-              </motion.article>
-            );
-          })}
+        <div className={styles.scene} style={{ perspective }}>
+          {milestones.map((milestone, index) => (
+            <MilestoneCard key={milestone.title} index={index} active={active} camera={camera} onSelect={goTo} />
+          ))}
+        </div>
+
+        <div className={styles.dock}>
+          <button type="button" aria-label="Previous milestone" disabled={active === 0} onClick={() => goTo(active - 1)}>
+            <ChevronLeft aria-hidden="true" />
+          </button>
+          <p aria-live="polite" aria-atomic="true">
+            {milestones[active].title}
+            <span className={styles.counter}>{active + 1} / {count}</span>
+          </p>
+          <button type="button" aria-label="Next milestone" disabled={active === last} onClick={() => goTo(active + 1)}>
+            <ChevronRight aria-hidden="true" />
+          </button>
         </div>
       </div>
-
-      {/* pengumuman untuk screen reader saat kartu berganti */}
-      <p className="sr-only" aria-live="polite">
-        {milestones[index].title}
-      </p>
     </section>
   );
 }

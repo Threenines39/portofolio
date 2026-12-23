@@ -23,6 +23,7 @@ export function FloatingNavbar() {
 
   return (
     <motion.header
+      data-navbar-visible={!hidden}
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: hidden ? -110 : 0, opacity: hidden ? 0 : 1 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}

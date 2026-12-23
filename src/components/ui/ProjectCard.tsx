@@ -20,7 +20,7 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
     >
       {/* aksen kiri saat terbuka */}
       <span
-        className={`absolute left-0 top-0 h-full w-[3px] bg-gradient-to-b from-cyan-400 via-violet-500 to-fuchsia-500 transition-opacity duration-300 ${
+        className={`absolute left-0 top-0 h-full w-[3px] bg-gradient-to-b from-violet-400 via-violet to-magenta transition-opacity duration-300 ${
           open ? "opacity-100" : "opacity-40"
         }`}
       />
@@ -82,17 +82,17 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
               </div>
 
               <div className="rounded-xl border border-slate-400/20 p-5">
-                <p className="eyebrow text-[0.65rem] text-cyan-300">Recruiter Perspective</p>
+                <p className="eyebrow text-[0.65rem] text-violet-300">Recruiter Perspective</p>
                 <p className="mt-2 text-sm italic leading-relaxed text-slate-300">{p.recruiter}</p>
               </div>
 
               <div>
                 <p className="eyebrow text-[0.65rem] text-slate-400">Workflow</p>
                 <ol className="relative mt-5 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
-                  <span className="absolute left-[8%] right-[8%] top-4 hidden h-px bg-gradient-to-r from-cyan-400/60 via-violet-500/60 to-fuchsia-500/60 lg:block" />
+                  <span className="absolute left-[8%] right-[8%] top-4 hidden h-px bg-gradient-to-r from-violet-400/60 via-violet/60 to-magenta/60 lg:block" />
                   {p.workflow.map((s, i) => (
                     <li key={s.title} className="relative flex flex-col items-center text-center">
-                      <span className="relative z-10 grid h-8 w-8 place-items-center rounded-full bg-sky-500 text-xs font-bold text-white shadow-[0_0_0_4px_rgba(14,165,233,0.15)]">
+                      <span className="relative z-10 grid h-8 w-8 place-items-center rounded-full bg-violet text-xs font-bold text-white shadow-[0_0_0_4px_rgba(124,58,237,0.2)]">
                         {i + 1}
                       </span>
                       <p className="mt-3 text-xs font-semibold text-white">{s.title}</p>
@@ -106,7 +106,7 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
                 <p className="eyebrow text-[0.65rem] text-slate-400">Skills Demonstrated</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {p.skills.map((s) => (
-                    <span key={s} className="rounded-md border border-cyan-400/20 bg-cyan-400/5 px-2.5 py-1 font-mono text-[0.7rem] text-cyan-200">
+                    <span key={s} className="rounded-md border border-violet-400/25 bg-violet-400/10 px-2.5 py-1 font-mono text-[0.7rem] text-violet-200">
                       {s}
                     </span>
                   ))}
@@ -117,7 +117,7 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
                 href={p.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-sky-400"
+                className="inline-flex items-center gap-2 rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-violet-500"
               >
                 <GithubIcon className="h-4 w-4" /> View on GitHub <ArrowUpRight className="h-4 w-4" />
               </a>

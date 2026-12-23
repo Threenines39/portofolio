@@ -58,8 +58,9 @@ body {
 ::selection { background: #7c3aed; color: white; }
 
 /* Utilitas kecil */
+/* Aksen garis di bawah judul section: ungu solid yang memudar, tetap di dalam palet. */
 .gradient-signature {
-  background: linear-gradient(90deg, #06b6d4, #8b5cf6, #ec4899);
+  background: linear-gradient(90deg, var(--color-violet) 0%, var(--color-violet) 35%, transparent 100%);
 }
 .mask-fade-x {
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);

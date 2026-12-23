@@ -35,15 +35,10 @@ export function FloatingNavbar() {
             <li key={l.href}>
               <a
                 href={l.href}
-                className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.8rem] text-slate-300 transition hover:bg-white/10 hover:text-white"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[0.8rem] text-slate-300 transition hover:bg-white/10 hover:text-white lg:px-3"
               >
-                <Icon name={l.icon} className="h-3.5 w-3.5" />
+                <Icon name={l.icon} className="hidden h-3.5 w-3.5 lg:block" />
                 {l.label}
-                {"badge" in l && (
-                  <span className="rounded-full bg-violet px-1.5 py-px font-mono text-[0.55rem] font-bold text-white">
-                    {l.badge}
-                  </span>
-                )}
               </a>
             </li>
           ))}
@@ -70,9 +65,9 @@ export function FloatingNavbar() {
           )}
           <a
             href="#contact"
-            className="flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold tracking-wider text-plum transition hover:bg-violet hover:text-white"
+            className="flex items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-xs font-extrabold tracking-wider text-plum transition hover:bg-violet hover:text-white"
           >
-            {profile.initials} <ArrowUpRight className="h-3.5 w-3.5" />
+            {profile.navCta} <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>
       </nav>

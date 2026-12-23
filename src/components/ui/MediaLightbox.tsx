@@ -67,7 +67,7 @@ export function MediaLightbox({ open, onClose, items, title }: Props) {
           onClick={onClose}
           role="dialog"
           aria-modal="true"
-          aria-label={`Dokumentasi: ${title}`}
+          aria-label={`Documentation: ${title}`}
         >
           <motion.div
             className="relative flex h-[min(600px,85vh)] w-full max-w-[900px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-2 shadow-2xl"
@@ -84,7 +84,7 @@ export function MediaLightbox({ open, onClose, items, title }: Props) {
               <button
                 onClick={onClose}
                 className="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
-                aria-label="Tutup"
+                aria-label="Close"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -124,14 +124,14 @@ export function MediaLightbox({ open, onClose, items, title }: Props) {
                   <button
                     onClick={() => go(-1)}
                     className="absolute left-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
-                    aria-label="Sebelumnya"
+                    aria-label="Previous"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => go(1)}
                     className="absolute right-4 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
-                    aria-label="Berikutnya"
+                    aria-label="Next"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>

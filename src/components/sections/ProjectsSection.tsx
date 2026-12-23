@@ -21,7 +21,7 @@ export function ProjectsSection() {
       />
 
       <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter kategori project">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects by category">
           {projectCategories.map((c) => (
             <button
               key={c}

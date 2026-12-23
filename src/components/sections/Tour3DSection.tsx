@@ -55,6 +55,7 @@ function MilestoneCard({ index, active, camera, onSelect }: CardProps) {
   const current = index === active;
   const visible = cardOpacity(index, index - active) > 0;
   const side = index % 2 === 0 ? 1 : -1;
+  // Kartu pertama selalu di tengah; kartu lain bergantian kiri/kanan.
   const lane = index === 0 ? 0 : side;
   const target = current ? index + 1 : index;
 
@@ -62,10 +63,12 @@ function MilestoneCard({ index, active, camera, onSelect }: CardProps) {
   const depth = useTransform(camera, (position) => index - position);
   const transform = useTransform(depth, (distance) => {
     const exit = Math.max(0, -distance);
+    // Kartu terakhir bergeser ke tengah saat tiba di depan, karena tidak ada kartu lain di belakangnya.
+    const offset = index === last ? lane * clamp(0, 1, distance) : lane;
     // Sisakan 4vw di tepi layar untuk kartu depan, buka jalur belakang di ponsel.
     const edge = 46 + clamp(0, 1, distance) * 43;
-    const x = `calc(${lane} * min(85%, ${edge}vw - 50%) + ${side * exit * 64}vw)`;
-    return `translate3d(${x}, 0, ${-distance * spacing}px) rotateY(${-lane * 6}deg)`;
+    const x = `calc(${offset} * min(85%, ${edge}vw - 50%) + ${side * exit * 64}vw)`;
+    return `translate3d(${x}, 0, ${-distance * spacing}px) rotateY(${-offset * 6}deg)`;
   });
   const opacity = useTransform(depth, (distance) => cardOpacity(index, distance));
 
@@ -121,7 +124,7 @@ export function Tour3DSection() {
     if (!element) return;
     const target = clamp(0, last, index);
     const [from, to] = scrollRange;
-    const progress = from + (target / last) * (to - from);
+    const progress = last ? from + (target / last) * (to - from) : 0;
     const top = element.getBoundingClientRect().top + window.scrollY;
     const distance = element.offsetHeight - window.innerHeight;
     window.scrollTo({ top: top + progress * distance, behavior: reducedMotion ? "auto" : "smooth" });

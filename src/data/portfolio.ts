@@ -17,9 +17,10 @@ export type Media = {
 export const profile = {
   name: "Threenines Laurenz Lubis",
   firstName: "Threenines",
-  initials: "INES", // teks tombol kanan navbar & tali lanyard
+  initials: "INES", // teks tali lanyard
+  navCta: "Hire Me", // teks tombol kanan navbar
   role: "Product Owner ",
-  university: "Intitute of Technology Del",
+  university: "Institut Teknologi Del",
   universityShort: "IT Del",
   location: "Laguboti, Indonesia",
   email: "threenineslaurenzlubis@gmail.com",
@@ -43,7 +44,7 @@ export const profile = {
 
 export const navLinks = [
   { label: "About", href: "#about", icon: "user" },
-  { label: "3D Tour", href: "#tour", icon: "box", badge: "3D" },
+  { label: "Highlights", href: "#tour", icon: "box" },
   { label: "Skills", href: "#skills", icon: "sparkles" },
   { label: "Projects", href: "#projects", icon: "folder" },
   { label: "Experience", href: "#experience", icon: "briefcase" },
@@ -71,7 +72,7 @@ export const marqueeTopics = [
 ];
 
 export const bentoStats = [
-  { value: "3,15", label: "Current GPA", sub: "Intitut Teknologi Del", icon: "graduation" },
+  { value: "3.15", label: "Current GPA", sub: "Institut Teknologi Del", icon: "graduation" },
   { value: "Product Owner", label: "", sub: "Agile product team", icon: "briefcase" },
   { value: "Scrum", label: "", sub: "Sprint planning · Review · Retro", icon: "award" },
   { value: "5", suffix: "+", label: "Products & Features", sub: "Web · Mobile · Internal tools", icon: "folder" },
@@ -132,7 +133,7 @@ export const skillsRowB = [
 export type Project = {
   id: string;
   title: string;
-  category: "NLP" | "Computer Vision" | "Machine Learning" | "Data Mining" | "Data Warehouse";
+  category: "Machine Learning" | "NLP" | "Data & Analytics";
   year: string;
   stack: string[];
   thumbnail?: string;
@@ -195,7 +196,7 @@ export const projects: Project[] = [
   {
     id: "audio-cnn",
     title: "Low-Resource Audio Classification with CNN",
-    category: "Computer Vision",
+    category: "Machine Learning",
     year: "2024",
     stack: ["TensorFlow", "Librosa", "CNN"],
     kpis: [
@@ -213,7 +214,7 @@ export const projects: Project[] = [
   {
     id: "graph",
     title: "Network Graph Analysis",
-    category: "Data Mining",
+    category: "Data & Analytics",
     year: "2024",
     stack: ["NetworkX", "Python", "Gephi"],
     kpis: [
@@ -231,7 +232,7 @@ export const projects: Project[] = [
   {
     id: "warehouse",
     title: "Energy-Economy Nexus Data Warehouse",
-    category: "Data Warehouse",
+    category: "Data & Analytics",
     year: "2024",
     stack: ["SQL", "Python", "Star Schema"],
     kpis: [
@@ -248,7 +249,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const projectCategories = ["All", "NLP", "Computer Vision", "Machine Learning", "Data Mining", "Data Warehouse"] as const;
+export const projectCategories = ["All", "Machine Learning", "NLP", "Data & Analytics"] as const;
 
 export type Experience = {
   title: string;

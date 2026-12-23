@@ -2,7 +2,8 @@
 .track {
   --stage-height: max(100svh, 32.5rem);
   position: relative;
-  height: calc(var(--stage-height) + var(--count) * 70svh);
+  /* ±40% tinggi layar per kartu: 5 kartu ≈ 2 layar scroll. */
+  height: calc(var(--stage-height) + var(--count) * 40svh);
 }
 
 /* Panggung menempel di layar selama pengguna menggulir sepanjang lintasan. */

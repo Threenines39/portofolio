@@ -69,7 +69,7 @@ export function IntroSection() {
           transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           className="aspect-[4/3] overflow-hidden rounded-2xl border-4 border-[#e4d8f0] shadow-[0_25px_60px_-20px_rgba(46,2,73,0.4)]"
         >
-          <MediaPlaceholder src={profile.photo} alt={`Foto ${profile.name}`} label="Your photo here" />
+          <MediaPlaceholder src={profile.photo} alt={`Photo of ${profile.name}`} label="Your photo here" />
         </motion.div>
       </div>
 

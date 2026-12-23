@@ -27,7 +27,9 @@ function TimelineCard({ exp, side, onOpenMedia }: { exp: Experience; side: "left
       <h3 className="mt-3 text-base font-bold leading-snug text-white">{exp.title}</h3>
       <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[0.7rem] text-slate-400">
         <span className="font-semibold uppercase text-slate-300">{exp.org}</span> •
-        <MapPin className="h-3 w-3" /> {exp.location}
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+          <MapPin className="h-3 w-3 shrink-0" /> {exp.location}
+        </span>
       </p>
 
       <AnimatePresence initial={false}>
@@ -60,7 +62,7 @@ function TimelineCard({ exp, side, onOpenMedia }: { exp: Experience; side: "left
                   onClick={onOpenMedia}
                   className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 px-3.5 py-1.5 text-[0.7rem] font-semibold text-violet-200 transition hover:bg-violet hover:text-white"
                 >
-                  <Images className="h-3.5 w-3.5" /> Lihat Dokumentasi ({exp.media.length} File)
+                  <Images className="h-3.5 w-3.5" /> View Documentation ({exp.media.length} {exp.media.length === 1 ? "File" : "Files"})
                 </button>
               )}
             </div>
@@ -73,7 +75,7 @@ function TimelineCard({ exp, side, onOpenMedia }: { exp: Experience; side: "left
         aria-expanded={open}
         className="mx-auto mt-4 flex items-center gap-1 rounded-full bg-violet-deep px-4 py-1.5 text-[0.7rem] font-semibold text-white transition hover:bg-violet"
       >
-        {open ? "Sembunyikan Detail" : "Lihat Detail"}
+        {open ? "Hide Details" : "Show Details"}
         <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown className="h-3.5 w-3.5" />
         </motion.span>
@@ -86,7 +88,7 @@ export function ExperienceSection() {
   const [active, setActive] = useState<Experience | null>(null);
 
   return (
-    <section id="experience" className="mx-auto max-w-6xl scroll-mt-8 px-6 py-24 md:px-12 md:py-28">
+    <section id="experience" className="mx-auto max-w-6xl scroll-mt-8 overflow-x-clip px-6 py-24 md:px-12 md:py-28">
       <SectionHeader
         eyebrow="Experience & Activities"
         title="My Activities & Achievements."

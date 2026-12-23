@@ -12,7 +12,7 @@ export function ContactSection() {
     <section id="contact" className="mx-auto max-w-6xl scroll-mt-8 px-6 pt-24 md:px-12 md:pt-28">
       <SectionHeader align="center" gradientBar={false} eyebrow="Contact" title="Let's Connect." />
 
-      <div className="mx-auto mt-12 grid max-w-4xl gap-5 md:grid-cols-3">
+      <div className="mx-auto mt-12 grid max-w-4xl gap-5 sm:grid-cols-2">
         {contacts.map((c, i) => (
           <motion.div
             key={c.type}
@@ -32,7 +32,7 @@ export function ContactSection() {
                   <Icon name={c.icon} className="h-4 w-4" />
                 </span>
                 <p className="eyebrow mt-5 text-[0.6rem] text-body/60">{c.type}</p>
-                <DecryptedText text={c.handle} className="mt-1 block truncate text-lg font-extrabold text-ink" />
+                <DecryptedText text={c.handle} className="mt-1 block break-all text-lg font-extrabold leading-snug text-ink" />
                 <p className="mt-3 text-[0.8rem] leading-relaxed text-body/80">{c.desc}</p>
                 <span className="mt-5 inline-flex items-center gap-1 font-mono text-[0.7rem] font-bold text-ink">
                   {c.cta} <ArrowUpRight className="h-3.5 w-3.5" />
@@ -54,11 +54,11 @@ export function ContactSection() {
         <span className="mx-auto mb-8 block h-px w-24 bg-plum/30" />
         <p className="eyebrow text-[0.65rem] text-violet-deep/80">✨ Open to Opportunities ✨</p>
         <h2 className="mt-4 text-[clamp(2rem,3.8vw,3.25rem)] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink">
-          Let&apos;s Build Something Meaningful Together.
+          Have a Project or Internship in Mind?
         </h2>
         <p className="mx-auto mt-4 max-w-lg text-[0.95rem] leading-relaxed text-body/80">
-          Whether it&apos;s discussing product strategy, agile delivery, user research, or future
-          collaborations, I&apos;d be delighted to connect.
+          Whether it&apos;s UI/UX design, system analysis, software testing, or an internship
+          opportunity, I&apos;d be glad to connect.
         </p>
         <a
           href={`mailto:${profile.email}`}

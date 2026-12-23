@@ -26,10 +26,13 @@ function TimelineCard({ exp, side, onOpenMedia }: { exp: Experience; side: "left
       </div>
       <h3 className="mt-3 text-base font-bold leading-snug text-white">{exp.title}</h3>
       <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[0.7rem] text-slate-400">
-        <span className="font-semibold uppercase text-slate-300">{exp.org}</span> •
-        <span className="inline-flex items-center gap-1 whitespace-nowrap">
-          <MapPin className="h-3 w-3 shrink-0" /> {exp.location}
-        </span>
+        <span className="font-semibold uppercase text-slate-300">{exp.org}</span>
+        {exp.role && <span>• {exp.role}</span>}
+        {exp.location && (
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            • <MapPin className="h-3 w-3 shrink-0" /> {exp.location}
+          </span>
+        )}
       </p>
 
       <AnimatePresence initial={false}>
@@ -90,9 +93,9 @@ export function ExperienceSection() {
   return (
     <section id="experience" className="mx-auto max-w-6xl scroll-mt-8 overflow-x-clip px-6 py-24 md:px-12 md:py-28">
       <SectionHeader
-        eyebrow="Experience & Activities"
-        title="My Activities & Achievements."
-        subtitle="Leadership, public speaking and community work beyond the classroom."
+        eyebrow="Experience"
+        title="Organizations & Competitions."
+        subtitle="Student organization roles and competitions beyond the classroom."
       />
 
       <div className="relative mt-14">

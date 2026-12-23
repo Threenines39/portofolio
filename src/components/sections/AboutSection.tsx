@@ -9,7 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 export function AboutSection() {
   return (
     <section id="about" className="mx-auto max-w-6xl scroll-mt-8 px-6 py-24 md:px-12 md:py-28">
-      <SectionHeader eyebrow="About" title="The person behind the data." subtitle={profile.tagline} />
+      <SectionHeader eyebrow="About" title="The person behind the screens." subtitle={profile.tagline} />
 
       <div className="mt-12 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="grid grid-cols-2 gap-3">

@@ -10,14 +10,14 @@ type Cat = (typeof projectCategories)[number];
 export function ProjectsSection() {
   const [cat, setCat] = useState<Cat>("All");
   const [openId, setOpenId] = useState<string | null>(projects[0]?.id ?? null);
-  const list = cat === "All" ? projects : projects.filter((p) => p.category === cat);
+  const list = cat === "All" ? projects : projects.filter((p) => p.categories.includes(cat));
 
   return (
     <section id="projects" className="mx-auto max-w-6xl scroll-mt-8 px-6 py-24 md:px-12 md:py-28">
       <SectionHeader
         eyebrow="Projects"
-        title="My Academic Projects & Case Studies"
-        subtitle="Selected work across NLP, machine learning, computer vision and data engineering."
+        title="My Academic Projects."
+        subtitle="Web, mobile and OOP projects from my studies — from requirements and user flows to tested interfaces."
       />
 
       <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -40,7 +40,7 @@ export function ProjectsSection() {
           ))}
         </div>
         <p className="font-mono text-xs text-body/70">
-          {list.length} projects <span className="mx-2 text-body/30">|</span> Sort: Featured
+          {list.length} {list.length === 1 ? "project" : "projects"} <span className="mx-2 text-body/30">|</span> Newest first
         </p>
       </div>
 
@@ -66,13 +66,13 @@ export function ProjectsSection() {
         </AnimatePresence>
         {list.length === 0 && (
           <p className="rounded-2xl border border-dashed border-plum/20 p-10 text-center text-sm text-body/70">
-            Belum ada project di kategori ini.
+            No projects in this category yet.
           </p>
         )}
       </motion.div>
 
       <p className="mx-auto mt-12 max-w-md text-center text-xs leading-relaxed text-body/70">
-        All projects completed as part of my studies. GitHub links are added progressively as repositories are made public.
+        All projects were completed as part of my studies at Institut Teknologi Del.
       </p>
     </section>
   );

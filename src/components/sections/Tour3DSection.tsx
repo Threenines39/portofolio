@@ -82,7 +82,7 @@ function MilestoneCard({ index, active, camera, onSelect }: CardProps) {
             <span
               aria-hidden="true"
               className={styles.illustration}
-              style={{ backgroundPosition: `${(index % 3) * 50}% ${index < 3 ? 0 : 100}%` }}
+              style={{ backgroundPosition: `${(milestone.icon % 3) * 50}% ${milestone.icon < 3 ? 0 : 100}%` }}
             />
           )}
           <span className={styles.year}>{milestone.year}</span>

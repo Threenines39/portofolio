@@ -1,15 +1,16 @@
 "use client";
 import { useState } from "react";
-import { skillsRowA, skillsRowB } from "@/data/portfolio";
+import { skillGroups, skillsRowA, skillsRowB, type Skill } from "@/data/portfolio";
 import { MarqueeRow } from "@/components/ui/MarqueeRow";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Icon } from "@/components/ui/Icon";
 
-function SkillLogo({ name, slug }: { name: string; slug: string }) {
+function SkillLogo({ name, slug, abbr }: Skill) {
   const [failed, setFailed] = useState(false);
   if (!slug || failed) {
     return (
-      <span className="grid h-5 w-5 place-items-center rounded bg-plum text-[0.6rem] font-bold text-white">
-        {name.replace(/^MS /, "")[0]}
+      <span className="grid h-5 min-w-5 place-items-center rounded bg-plum px-0.5 text-[0.55rem] font-bold tracking-tight text-white">
+        {abbr ?? name[0]}
       </span>
     );
   }
@@ -19,11 +20,11 @@ function SkillLogo({ name, slug }: { name: string; slug: string }) {
   );
 }
 
-function SkillCard({ name, slug }: { name: string; slug: string }) {
+function SkillCard(skill: Skill) {
   return (
     <div className="mx-2 flex items-center gap-2.5 rounded-xl border border-white bg-white px-4 py-3 text-sm font-semibold text-ink shadow-[0_8px_24px_-12px_rgba(46,2,73,0.3)]">
-      <SkillLogo name={name} slug={slug} />
-      {name}
+      <SkillLogo {...skill} />
+      {skill.name}
     </div>
   );
 }
@@ -41,7 +42,7 @@ export function SkillsSection() {
               Tech Skills<span className="text-magenta">.</span>
             </>
           }
-          subtitle="Tools, languages, and ecosystems that I use to gather, model, and visualize data."
+          subtitle="The tools, languages and frameworks I use to design, build and test applications."
         />
       </div>
       <div className="mx-auto mt-12 max-w-5xl space-y-4">
@@ -56,6 +57,26 @@ export function SkillsSection() {
           ))}
         </MarqueeRow>
       </div>
+
+      <ul className="mx-auto mt-14 grid max-w-6xl gap-4 px-6 sm:grid-cols-2 md:px-12 lg:grid-cols-3">
+        {skillGroups.map((g) => (
+          <li key={g.title} className="rounded-2xl border border-white/10 bg-surface p-5 text-slate-200">
+            <p className="flex items-center gap-2.5 text-sm font-bold text-white">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/5 text-violet-300">
+                <Icon name={g.icon} className="h-3.5 w-3.5" />
+              </span>
+              {g.title}
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-1.5">
+              {g.items.map((item) => (
+                <li key={item} className="rounded-md bg-white/5 px-2 py-1 font-mono text-[0.68rem] text-slate-300">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

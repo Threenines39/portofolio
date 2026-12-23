@@ -32,7 +32,7 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
       >
         <div className="min-w-0 flex-1">
           <p className="eyebrow text-[0.65rem] text-slate-400">
-            {p.category} · {p.year}
+            {p.categories.join(" · ")} · {p.period}
           </p>
           <h3 className="mt-2 text-xl font-bold leading-tight text-white md:text-2xl">{p.title}</h3>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -81,22 +81,15 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">{p.overview}</p>
               </div>
 
-              <div className="rounded-xl border border-slate-400/20 p-5">
-                <p className="eyebrow text-[0.65rem] text-violet-300">Recruiter Perspective</p>
-                <p className="mt-2 text-sm italic leading-relaxed text-slate-300">{p.recruiter}</p>
-              </div>
-
               <div>
-                <p className="eyebrow text-[0.65rem] text-slate-400">Workflow</p>
-                <ol className="relative mt-5 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
-                  <span className="absolute left-[8%] right-[8%] top-4 hidden h-px bg-gradient-to-r from-violet-400/60 via-violet/60 to-magenta/60 lg:block" />
-                  {p.workflow.map((s, i) => (
-                    <li key={s.title} className="relative flex flex-col items-center text-center">
-                      <span className="relative z-10 grid h-8 w-8 place-items-center rounded-full bg-violet text-xs font-bold text-white shadow-[0_0_0_4px_rgba(124,58,237,0.2)]">
+                <p className="eyebrow text-[0.65rem] text-slate-400">My Contributions</p>
+                <ol className="mt-4 space-y-3">
+                  {p.contributions.map((c, i) => (
+                    <li key={c} className="flex gap-3 text-sm leading-relaxed text-slate-300">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet text-[0.65rem] font-bold text-white shadow-[0_0_0_3px_rgba(124,58,237,0.2)]">
                         {i + 1}
                       </span>
-                      <p className="mt-3 text-xs font-semibold text-white">{s.title}</p>
-                      <p className="mt-1 text-[0.7rem] leading-snug text-slate-400">{s.desc}</p>
+                      {c}
                     </li>
                   ))}
                 </ol>
@@ -113,14 +106,16 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
                 </div>
               </div>
 
-              <a
-                href={p.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-violet-500"
-              >
-                <GithubIcon className="h-4 w-4" /> View on GitHub <ArrowUpRight className="h-4 w-4" />
-              </a>
+              {p.github && (
+                <a
+                  href={p.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-violet-500"
+                >
+                  <GithubIcon className="h-4 w-4" /> View on GitHub <ArrowUpRight className="h-4 w-4" />
+                </a>
+              )}
             </div>
           </motion.div>
         )}

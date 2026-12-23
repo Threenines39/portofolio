@@ -1,8 +1,9 @@
 /**
  * DATA TERPUSAT PORTFOLIO
  * ------------------------------------------------------------------
- * Semua isi website diambil dari file ini. Saat data aslimu sudah siap,
- * cukup ganti nilai di bawah — komponen tidak perlu disentuh.
+ * Semua isi website diambil dari file ini. Isinya mengikuti CV
+ * (docs/Threenines L Lubis_1.pdf). Saat CV berubah, cukup ganti nilai
+ * di bawah — komponen tidak perlu disentuh.
  *
  * Gambar/video: isi `src` dengan path di folder /public (mis. "/images/foto.jpg").
  * Jika `src` dikosongkan, komponen otomatis menampilkan placeholder bergradasi.
@@ -19,26 +20,26 @@ export const profile = {
   firstName: "Threenines",
   initials: "INES", // teks tali lanyard
   navCta: "Hire Me", // teks tombol kanan navbar
-  role: "Product Owner ",
+  role: "UI/UX & System Analyst",
   university: "Institut Teknologi Del",
   universityShort: "IT Del",
   location: "Laguboti, Indonesia",
   email: "threenineslaurenzlubis@gmail.com",
-  cvUrl: "/cv-placeholder.pdf",
+  cvUrl: "/Threenines-Laurenz-Lubis-CV.pdf",
   photo: undefined as string | undefined, // foto Intro (landscape)
   cardPhoto: undefined as string | undefined, // foto di ID card 3D (portrait)
-  cardLabel: "PRODUCT OWNER",
+  cardLabel: "UI/UX & SYSTEM ANALYST",
   available: true,
-  availabilityText: "Open to Product Owner & product roles",
+  availabilityText: "Open to UI/UX, system analysis & QA internships",
   intro:
-    "Product Owner who turns user needs and business goals into a clear, prioritized backlog — aligning stakeholders and development teams to ship products that deliver real value.",
-  rolePills: ["Product Owner", "Agile & Scrum", "Stakeholder Management"],
-  heroRoles: ["Product Owner", "Backlog Strategist", "Agile Practitioner", "User Advocate"],
-  tagline: "Turning user needs into products that matter.",
+    "Diploma 3 Information Technology student at Institut Teknologi Del. I analyse system requirements, design user flows, wireframes and interfaces, and test that what gets built actually works.",
+  rolePills: ["UI/UX Design", "System Analysis", "Software Testing"],
+  heroRoles: ["UI/UX Designer", "System Analyst", "Software Tester", "IT Student @ IT Del"],
+  tagline: "Designing clear flows and interfaces — and testing that they work.",
   socials: {
     linkedin: "https://www.linkedin.com/in/threenines-lubis-83297036a/",
     instagram: "https://www.instagram.com/threenines39?cnvx=dzgycDVhdXNiYzlr",
-    github: "https://github.com/your-handle",
+    github: "https://github.com/Threenines39",
   },
 };
 
@@ -52,209 +53,268 @@ export const navLinks = [
 ] as const;
 
 export const heroWidgets = [
-  { label: "Backlog Prioritization", eyebrow: "Product", icon: "database", pos: "left-[3%] top-[44%]", delay: 0 },
-  { label: "Scrum & Kanban", eyebrow: "", icon: "", pos: "left-[5%] top-[66%]", delay: 0.6, pill: true },
-  { label: "User Stories & PRD", eyebrow: "Discovery", icon: "brain", pos: "left-[4%] top-[76%]", delay: 1.2 },
-  { label: "Product Metrics", eyebrow: "Analytics", icon: "chart", pos: "right-[5%] top-[18%]", delay: 0.3 },
-  { label: "Sprint Goal: 100%", eyebrow: "", icon: "", pos: "right-[11%] top-[31%]", delay: 0.9, pill: true },
-  { label: "Roadmapping", eyebrow: "", icon: "", pos: "right-[4%] top-[42%]", delay: 1.5, pill: true },
-  { label: "Stakeholder Alignment", eyebrow: "Collaboration", icon: "users", pos: "right-[5%] top-[72%]", delay: 0.45 },
+  { label: "Requirement Analysis", eyebrow: "Analysis", icon: "chart", pos: "left-[3%] top-[44%]", delay: 0 },
+  { label: "Wireframing", eyebrow: "", icon: "", pos: "left-[5%] top-[66%]", delay: 0.6, pill: true },
+  { label: "User Flow Design", eyebrow: "UI/UX", icon: "brain", pos: "left-[4%] top-[76%]", delay: 1.2 },
+  { label: "Database Design", eyebrow: "Data", icon: "database", pos: "right-[5%] top-[18%]", delay: 0.3 },
+  { label: "Figma", eyebrow: "", icon: "", pos: "right-[11%] top-[31%]", delay: 0.9, pill: true },
+  { label: "Prototyping", eyebrow: "", icon: "", pos: "right-[4%] top-[42%]", delay: 1.5, pill: true },
+  { label: "Katalon Studio", eyebrow: "Testing", icon: "code", pos: "right-[5%] top-[72%]", delay: 0.45 },
 ];
 
 export const marqueeTopics = [
-  "Product Ownership",
-  "Agile & Scrum",
-  "User Research",
-  "Backlog Management",
-  "Product Roadmap",
-  "Stakeholder Management",
-  "Data-Informed Decisions",
+  "UI/UX Design",
+  "User Flow Design",
+  "Wireframing & Prototyping",
+  "Requirement Analysis",
+  "System Documentation",
+  "Database Design",
+  "Software Testing",
 ];
 
 export const bentoStats = [
-  { value: "3.15", label: "Current GPA", sub: "Institut Teknologi Del", icon: "graduation" },
-  { value: "Product Owner", label: "", sub: "Agile product team", icon: "briefcase" },
-  { value: "Scrum", label: "", sub: "Sprint planning · Review · Retro", icon: "award" },
-  { value: "5", suffix: "+", label: "Products & Features", sub: "Web · Mobile · Internal tools", icon: "folder" },
+  { value: "3.15", suffix: " / 4.00", label: "Overall GPA", sub: "Institut Teknologi Del", icon: "graduation" },
+  { value: "D3 IT", label: "Diploma 3", sub: "Information Technology · 2024 – 2027", icon: "code" },
+  { value: "6", label: "Academic Projects", sub: "Web · Mobile · OOP application", icon: "folder" },
   { value: "UI/UX Design", label: "Design Skill", sub: "Figma · Wireframing · Prototyping", icon: "brain" },
-  { value: "Software Testing", label: "Technical Skill", sub: "Manual · Functional Testing", icon: "message" },
-  { value: "2", suffix: "+", label: "Certifications", sub: "AWS, ORACLE", icon: "users" },
+  { value: "Software Testing", label: "Technical Skill", sub: "Manual · Functional · Katalon Studio", icon: "message" },
+  { value: "2", label: "Certifications", sub: "AWS · Oracle", icon: "award" },
 ];
 
 export const bio = [
   {
     title: "Who I Am",
-    text: "I'm Threenines Laurenz Lubis, a Product Owner who sits between users, business and engineering. I translate goals into a clear product vision and a backlog the team can confidently deliver.",
+    text: "I'm Threenines Laurenz Lubis, a Diploma 3 Information Technology student at Institut Teknologi Del, expected to graduate in September 2027.",
   },
   {
-    title: "What Motivates Me",
-    text: "Seeing a real problem solved for real users. I enjoy digging into why people struggle, then turning those insights into prioritized features that move the metrics that matter.",
+    title: "What I Do",
+    text: "I work between users and the system: analysing requirements, mapping the workflow and feature structure, designing the database, and turning it into user flows, wireframes and interfaces.",
   },
   {
-    title: "What I Enjoy Building",
-    text: "Products shaped through tight feedback loops: well-written user stories, measurable acceptance criteria, sprint goals the team believes in, and releases that are validated with users.",
+    title: "How I Work",
+    text: "I like checking my own work. On recent projects I wrote and ran test scenarios in Katalon Studio, then improved features and the interface based on the test results and user feedback.",
   },
   {
     title: "Where I'm Heading",
-    text: "Growing as a Product Owner and, in time, a Product Manager — owning outcomes end-to-end, from discovery and roadmap to launch and iteration.",
+    text: "Growing as a UI/UX designer and system analyst on a real product team, where design, analysis and quality assurance come together.",
   },
 ];
 
+/** `icon` = posisi ilustrasi di /milestone-illustrations.webp:
+ * 0 awan, 1 database, 2 piala, 3 buku & pena, 4 toga, 5 medali. */
 export const milestones = [
-  { title: "AWS Certified Cloud Practitioner", year: "'2026 - 2029", desc: "Certified in Cloud Computing.", image: undefined as string | undefined },
-  { title: "Oracle AI Database Certified Foundations Associate", year: "'23", desc: "Accepted into the English-taught international programme.", image: undefined as string | undefined },
-  { title: "Nusantara Creative Competition Finalist", year: "2026", desc: "Selected to promote AI literacy across campuses.", image: undefined as string | undefined },
-  { title: "Bandung Essay Competition Finalist", year: "2026", desc: "Awarded runner-up in a data science ambassador pageant.", image: undefined as string | undefined },
-  { title: "GPA -", year: "'25", desc: "Consistent academic performance.", image: undefined as string | undefined },
+  {
+    title: "Diploma 3 Information Technology",
+    year: "2024 – 2027",
+    desc: "Institut Teknologi Del · overall GPA 3.15 / 4.00 (expected Sep 2027).",
+    icon: 4,
+    image: undefined as string | undefined,
+  },
+  {
+    title: "Oracle AI Database Certified Foundations Associate",
+    year: "2026",
+    desc: "Oracle University · valid Sep 2026 – Sep 2028.",
+    icon: 1,
+    image: undefined as string | undefined,
+  },
+  {
+    title: "AWS Certified Cloud Practitioner",
+    year: "2026",
+    desc: "Amazon Web Services · valid Nov 2026 – Nov 2029.",
+    icon: 0,
+    image: undefined as string | undefined,
+  },
+  {
+    title: "UX Design Competition — IT Creative Competition",
+    year: "2026",
+    desc: "Participant · built the initial user flow, low-fidelity wireframes and UI.",
+    icon: 3,
+    image: undefined as string | undefined,
+  },
 ];
 
-/** Logo diambil dari simpleicons CDN berdasarkan `slug`. Kosongkan slug untuk ikon huruf. */
-export const skillsRowA = [
-  { name: "VS Code", slug: "" },
-  { name: "GitHub", slug: "figma" },
-  { name: "Figma", slug: "apacheairflow" },
-  { name: "Katalon Studio", slug: "docker" },
+/** Logo diambil dari simpleicons CDN berdasarkan `slug`.
+ * Kosongkan slug untuk ikon teks; `abbr` mengatur teksnya (default: huruf pertama). */
+export type Skill = { name: string; slug: string; abbr?: string };
+
+export const skillsRowA: Skill[] = [
+  { name: "Figma", slug: "figma" },
+  { name: "Katalon Studio", slug: "", abbr: "K" },
+  { name: "Git", slug: "git" },
+  { name: "GitHub", slug: "github" },
+  { name: "VS Code", slug: "", abbr: "VS" },
   { name: "Trello", slug: "trello" },
-  { name: "PostgreSQL", slug: "postgresql" },
+  { name: "ClickUp", slug: "clickup" },
+  { name: "Canva", slug: "", abbr: "Ca" },
+  { name: "Adobe Photoshop", slug: "", abbr: "Ps" },
+];
+export const skillsRowB: Skill[] = [
+  { name: "PHP", slug: "php" },
   { name: "Laravel", slug: "laravel" },
-    { name: "Flutter", slug: "flutter" },
-
-
+  { name: "Python", slug: "python" },
+  { name: "JavaScript", slug: "javascript" },
+  { name: "Flutter", slug: "flutter" },
+  { name: "HTML", slug: "html5" },
+  { name: "CSS", slug: "css" },
+  { name: "MySQL", slug: "mysql" },
+  { name: "PostgreSQL", slug: "postgresql" },
 ];
-export const skillsRowB = [
-  { name: "MS Excel", slug: "" },
-  { name: "Google Sheets", slug: "googlesheets" },
-  { name: "MS Word", slug: "" },
-  { name: "Google Docs", slug: "googledocs" },
-  { name: "MS Office", slug: "" },
-  { name: "Google Drive", slug: "googledrive" },
+
+/** Kelompok keahlian persis seperti bagian "Technical Skills" di CV. */
+export const skillGroups = [
+  { title: "UI/UX Design", icon: "brain", items: ["User Interface Design", "Wireframing", "Prototyping", "User Flow Design"] },
+  { title: "System Analysis", icon: "chart", items: ["Requirement Analysis", "System Flow Design", "Feature Structure Design", "System Documentation"] },
+  { title: "Software Testing", icon: "code", items: ["Manual Testing", "Functional Testing", "Test Scenario Design"] },
+  { title: "Database", icon: "database", items: ["MySQL", "PostgreSQL", "Database Design"] },
+  { title: "Additional Skills", icon: "users", items: ["Agile Development", "Problem Solving", "Team Collaboration", "Communication"] },
+  { title: "Languages", icon: "globe", items: ["Indonesian", "English"] },
 ];
+
+export const projectCategories = ["All", "UI/UX Design", "System Analysis", "Software Testing"] as const;
+export type ProjectCategory = Exclude<(typeof projectCategories)[number], "All">;
 
 export type Project = {
   id: string;
   title: string;
-  category: "Machine Learning" | "NLP" | "Data & Analytics";
-  year: string;
+  categories: ProjectCategory[];
+  period: string;
   stack: string[];
   thumbnail?: string;
   kpis: { value: string; label: string; desc: string }[];
   overview: string;
-  recruiter: string;
-  workflow: { title: string; desc: string }[];
+  contributions: string[];
   skills: string[];
-  github: string;
+  github?: string;
 };
 
-const workflowTemplate = [
-  { title: "Data Collection & EDA", desc: "Gather raw data and explore distributions, gaps and anomalies." },
-  { title: "Preprocessing", desc: "Clean, normalise and transform data into model-ready features." },
-  { title: "Modelling", desc: "Train and compare baseline and advanced models." },
-  { title: "Optimization", desc: "Tune hyperparameters and validate on held-out data." },
-  { title: "Visualization", desc: "Build interactive charts and dashboards for stakeholders." },
-  { title: "Insight Synthesis", desc: "Translate results into clear, actionable recommendations." },
-];
-
+// Urutan: proyek terbaru lebih dulu.
 export const projects: Project[] = [
   {
-    id: "sentiment",
-    title: "Sentiment & Topic Analysis of a Public Programme",
-    category: "NLP",
-    year: "2025",
-    stack: ["Python", "IndoBERT", "LDA"],
+    id: "tobaulaon",
+    title: "TobaUlaon — Batak Toba Cultural Product & Service Website",
+    categories: ["UI/UX Design", "Software Testing"],
+    period: "Sep – Dec 2026",
+    stack: ["Web", "UI Design", "System Testing"],
     kpis: [
-      { value: "7,000+", label: "Social Posts", desc: "Multi-platform dataset" },
-      { value: "IndoBERT", label: "Classifier", desc: "Fine-tuned transformer" },
-      { value: "LDA", label: "Topic Model", desc: "Coherence-optimised" },
-      { value: "3", label: "Platforms", desc: "Cross-platform comparison" },
+      { value: "Web", label: "Platform", desc: "Product & service website" },
+      { value: "UI Design", label: "Design", desc: "Discover & order flow" },
+      { value: "Testing", label: "Quality", desc: "System functionality" },
+      { value: "Iteration", label: "Improvement", desc: "From tests & user feedback" },
     ],
     overview:
-      "An end-to-end NLP study analysing what citizens actually say online about a national programme, combining sentiment classification with topic modelling across platforms.",
-    recruiter:
-      "Scale (7,000+ posts), a genuinely relevant policy question, two distinct NLP methodologies combined, and cross-platform comparative analysis — the kind of real-world unstructured data work that is a daily reality in industry NLP roles.",
-    workflow: workflowTemplate,
-    skills: ["NLP", "Text Preprocessing", "Sentiment Analysis", "Topic Modelling", "Python", "IndoBERT", "LDA", "pyLDAvis", "Pandas", "Data Visualization"],
-    github: "https://github.com/your-handle/sentiment-analysis",
+      "A website for discovering and ordering traditional Batak Toba products and services.",
+    contributions: [
+      "Designed the website user interface for discovering and ordering Batak Toba traditional products and services.",
+      "Conducted system testing to evaluate website functionality and identify issues.",
+      "Improved website features and interface based on testing results and user feedback.",
+    ],
+    skills: ["User Interface Design", "System Testing", "Functional Testing", "Iterative Design", "User Feedback"],
   },
   {
-    id: "churn",
-    title: "Interpretable Customer Churn Prediction",
-    category: "Machine Learning",
-    year: "2025",
-    stack: ["Python", "XGBoost", "SHAP"],
+    id: "pardede-catering",
+    title: "Pardede Catering Ordering Application — Web & Mobile",
+    categories: ["UI/UX Design", "Software Testing"],
+    period: "Jan – Jun 2026",
+    stack: ["Web", "Mobile", "Katalon Studio"],
     kpis: [
-      { value: "0.91", label: "ROC-AUC", desc: "Validation score" },
-      { value: "SHAP", label: "Explainability", desc: "Feature attribution" },
-      { value: "XGBoost", label: "Primary Model", desc: "Gradient boosting" },
-      { value: "Top-5", label: "Churn Drivers", desc: "Business insights" },
+      { value: "Web + Mobile", label: "Platform", desc: "Catering ordering" },
+      { value: "User Flows", label: "Analysis", desc: "Ordering process" },
+      { value: "UI Design", label: "Design", desc: "Web & mobile screens" },
+      { value: "Katalon", label: "Testing", desc: "Test scenarios" },
     ],
-    overview: "A churn model built for interpretability first, so the business team can act on why customers leave — not only who.",
-    recruiter: "Shows the full ML lifecycle plus the communication layer that turns a model into a decision tool.",
-    workflow: workflowTemplate,
-    skills: ["Machine Learning", "Feature Engineering", "XGBoost", "SHAP", "Scikit-learn", "Python"],
-    github: "https://github.com/your-handle/churn-prediction",
+    overview: "A web and mobile application for ordering catering, from browsing the menu to placing an order.",
+    contributions: [
+      "Designed application workflows and user flows to define the ordering process and system interactions.",
+      "Designed user interfaces for a web and mobile-based catering ordering application.",
+      "Created and executed test scenarios using Katalon Studio to evaluate website functionality and identify potential issues.",
+    ],
+    skills: ["Workflow Design", "User Flow Design", "User Interface Design", "Test Scenario Design", "Katalon Studio"],
   },
   {
-    id: "audio-cnn",
-    title: "Low-Resource Audio Classification with CNN",
-    category: "Machine Learning",
-    year: "2024",
-    stack: ["TensorFlow", "Librosa", "CNN"],
+    id: "warehouse-oop",
+    title: "Warehouse Inventory Management Application",
+    categories: ["System Analysis"],
+    period: "Nov – Dec 2025",
+    stack: ["OOP", "Class Design"],
     kpis: [
-      { value: "Mel-Spec", label: "Input Format", desc: "Audio → image" },
-      { value: "CNN", label: "Architecture", desc: "Custom lightweight" },
-      { value: "Augment", label: "Strategy", desc: "Low-resource data" },
-      { value: "TF", label: "Framework", desc: "TensorFlow / Keras" },
+      { value: "OOP Course", label: "Context", desc: "Course project" },
+      { value: "Requirements", label: "Analysis", desc: "Key inventory features" },
+      { value: "Classes", label: "Structure", desc: "Attributes & methods" },
+      { value: "Relations", label: "Modelling", desc: "Object relationships" },
     ],
-    overview: "Classifying audio by converting it into mel-spectrograms and training a lightweight CNN under limited data constraints.",
-    recruiter: "Demonstrates creative problem framing and deep learning under realistic data scarcity.",
-    workflow: workflowTemplate,
-    skills: ["Deep Learning", "CNN", "TensorFlow", "Data Augmentation", "Signal Processing"],
-    github: "https://github.com/your-handle/audio-cnn",
+    overview: "An application for managing warehouse inventory, designed around object-oriented principles.",
+    contributions: [
+      "Analyzed system requirements and identified key features for warehouse inventory management.",
+      "Designed the application structure by defining classes, attributes, methods, and object relationships using OOP principles.",
+    ],
+    skills: ["Requirement Analysis", "Object-Oriented Design", "Class Modelling", "Feature Structure Design"],
   },
   {
-    id: "graph",
-    title: "Network Graph Analysis",
-    category: "Data & Analytics",
-    year: "2024",
-    stack: ["NetworkX", "Python", "Gephi"],
+    id: "readify",
+    title: "Readify — Digital Reading Mobile Application",
+    categories: ["UI/UX Design", "System Analysis"],
+    period: "Nov – Dec 2025",
+    stack: ["Mobile", "Database Design", "UI Design"],
     kpis: [
-      { value: "PCA + MLR", label: "Data Pipeline", desc: "Dimensionality + regression" },
-      { value: "NetworkX", label: "Network Library", desc: "Graph construction" },
-      { value: "Communities", label: "Key Insights", desc: "Louvain detection" },
-      { value: "Spatio-Temporal", label: "Analysis Mode", desc: "Region × time" },
+      { value: "Mobile", label: "Platform", desc: "Digital reading app" },
+      { value: "System Flow", label: "Concept", desc: "Main feature structure" },
+      { value: "ERD", label: "Database", desc: "Entities & relationships" },
+      { value: "UI Design", label: "Design", desc: "Reading experience" },
     ],
-    overview: "Mining relationships between regions as a graph to reveal clusters and spatio-temporal patterns.",
-    recruiter: "Combines statistics, graph theory and geospatial thinking in one coherent analysis.",
-    workflow: workflowTemplate,
-    skills: ["Graph Analysis", "NetworkX", "PCA", "Regression", "Community Detection"],
-    github: "https://github.com/your-handle/graph-analysis",
+    overview: "A mobile application for digital reading, designed from concept and system flow to the final screens.",
+    contributions: [
+      "Developed the application concept, system flow, and structure of its main features.",
+      "Structured the database by identifying data entities, designing tables, and establishing their relationships.",
+      "Designed application screens and visual layouts to support a clear and user-friendly reading experience.",
+    ],
+    skills: ["System Flow Design", "Database Design", "Feature Structure Design", "User Interface Design"],
   },
   {
-    id: "warehouse",
-    title: "Energy-Economy Nexus Data Warehouse",
-    category: "Data & Analytics",
-    year: "2024",
-    stack: ["SQL", "Python", "Star Schema"],
+    id: "rumah-kreatif-toba",
+    title: "Rumah Kreatif Toba Information System — UI/UX Design",
+    categories: ["UI/UX Design"],
+    period: "Sep – Dec 2025",
+    stack: ["Web", "Wireframes", "Prototype"],
     kpis: [
-      { value: "Global", label: "Data Scope", desc: "Multi-country sources" },
-      { value: "2022–2024", label: "Target Era", desc: "Time window" },
-      { value: "SQL + Python", label: "Primary Stack", desc: "ETL & modelling" },
-      { value: "Co-Movement", label: "Analysis Focus", desc: "Energy vs economy" },
+      { value: "Web", label: "Platform", desc: "Information system" },
+      { value: "UI Concept", label: "Design", desc: "Layout & feature structure" },
+      { value: "Wireframes", label: "Low-fidelity", desc: "Page structure" },
+      { value: "Prototype", label: "Interaction", desc: "User flows" },
     ],
-    overview: "A star-schema data warehouse integrating energy and economic indicators for OLAP-style analysis.",
-    recruiter: "Shows data modelling, ETL discipline and analytical SQL — core data engineering fundamentals.",
-    workflow: workflowTemplate,
-    skills: ["Data Warehouse", "ETL", "SQL", "Star Schema", "Python", "OLAP"],
-    github: "https://github.com/your-handle/data-warehouse",
+    overview: "The UI/UX design of an information system website for Rumah Kreatif Toba.",
+    contributions: [
+      "Designed the website UI concept and organized its layout and feature structure.",
+      "Created wireframes and prototypes to illustrate user flows and website interactions.",
+    ],
+    skills: ["User Interface Design", "Wireframing", "Prototyping", "User Flow Design"],
+  },
+  {
+    id: "d3-it-website",
+    title: "D3 Information Technology Study Program Website",
+    categories: ["System Analysis", "UI/UX Design"],
+    period: "Jan – Jun 2025",
+    stack: ["Web", "CRUD", "Database Design"],
+    kpis: [
+      { value: "Web", label: "Platform", desc: "Study program website" },
+      { value: "Workflows", label: "Analysis", desc: "Structure & functionality" },
+      { value: "CRUD", label: "Database", desc: "Manage website content" },
+      { value: "UI Design", label: "Design", desc: "Clear, organized layout" },
+    ],
+    overview: "A website that presents information about the D3 Information Technology study program at IT Del.",
+    contributions: [
+      "Analyzed system requirements and designed workflows to define the website structure and functionality.",
+      "Designed database tables and implemented CRUD (Create, Read, Update, Delete) functionality to manage website information.",
+      "Designed the user interface to present study program information in a clear and organized layout.",
+    ],
+    skills: ["Requirement Analysis", "Workflow Design", "Database Design", "CRUD", "User Interface Design"],
   },
 ];
-
-export const projectCategories = ["All", "Machine Learning", "NLP", "Data & Analytics"] as const;
 
 export type Experience = {
   title: string;
   org: string;
-  location: string;
+  role?: string;
+  location?: string;
   year: string;
   category: string;
   highlights: string[];
@@ -262,111 +322,68 @@ export type Experience = {
   media: Media[];
 };
 
-const sampleMedia = (n: number, withVideo = false): Media[] =>
-  Array.from({ length: n }, (_, i) => ({
-    type: withVideo && i === 0 ? "video" : "image",
-    caption: `Documentation ${i + 1}`,
-  }));
-
+// Urutan: terbaru lebih dulu. Tambahkan foto ke `media` agar tombol dokumentasi muncul.
 export const experiences: Experience[] = [
   {
-    title: "Community Ambassador",
-    org: "Tech Company Program",
-    location: "Your City, Indonesia",
-    year: "2025",
-    category: "Ambassador",
+    title: "Participant — UX Design Competition",
+    org: "IT Creative Competition 2026",
+    year: "Nov 2026",
+    category: "Competition",
     highlights: [
-      "Promoted AI literacy to hundreds of students through workshops.",
-      "Hosted hands-on sessions on generative AI tools.",
-      "Collaborated with campus communities for outreach events.",
+      "Developed the initial user flow and created low-fidelity wireframes to outline the application structure and user interactions.",
+      "Contributed to designing the user interface (UI) to create a clear and user-friendly application experience.",
     ],
-    tags: ["Public Speaking", "AI Literacy", "Community"],
-    media: sampleMedia(3, true),
+    tags: ["User Flow", "Wireframing", "UI Design"],
+    media: [],
   },
   {
-    title: "1st Runner Up Data Science Ambassador 2025",
-    org: "Student Association",
-    location: "Your City, Indonesia",
-    year: "2025",
-    category: "Achievement",
-    highlights: ["Selected among finalists through interviews and presentations.", "Represented the study programme at faculty events."],
-    tags: ["Leadership", "Communication"],
-    media: sampleMedia(2),
-  },
-  {
-    title: "Speaker — Student Orientation",
-    org: "Student Executive Board",
-    location: "Your City, Indonesia",
-    year: "2025",
-    category: "Speaker",
-    highlights: ["Delivered a session on academic success to new students."],
-    tags: ["Public Speaking", "Mentoring"],
-    media: sampleMedia(2),
-  },
-  {
-    title: "Moderator Group Sharing 2025",
-    org: "Student Association",
-    location: "Your City, Indonesia",
-    year: "2025",
-    category: "Leadership",
-    highlights: ["Moderated discussion sessions with invited speakers."],
-    tags: ["Moderation", "Leadership"],
-    media: sampleMedia(1),
-  },
-  {
-    title: "Master of Ceremony (MC) Short Movie 2025",
-    org: "Student Association",
-    location: "Your City, Indonesia",
-    year: "2025",
-    category: "Leadership",
-    highlights: ["Hosted the screening and awarding night of a short movie festival."],
-    tags: ["MC", "Event"],
-    media: sampleMedia(2),
-  },
-  {
-    title: "MC & Talent Promotion 2025",
-    org: "Student Association",
-    location: "Your City, Indonesia",
-    year: "2025",
-    category: "Leadership & Creative",
-    highlights: ["Hosted the main event and featured in promotional content.", "Coordinated with the creative team on campaign visuals."],
-    tags: ["MC", "Content Creation", "Creative"],
-    media: sampleMedia(2),
-  },
-  {
-    title: "Event Coordinator Staff",
-    org: "Faculty Event Committee",
-    location: "Your City, Indonesia",
-    year: "2024",
+    title: "Documentation Division",
+    org: "HIMATIF",
+    role: "Member",
+    location: "Institut Teknologi Del",
+    year: "Dec 2025 – Present",
     category: "Organization",
-    highlights: ["Coordinated rundown and logistics for a faculty-wide event."],
-    tags: ["Event Management", "Teamwork"],
-    media: sampleMedia(2),
+    highlights: [
+      "Documented organizational activities through photography and videography, managed archives, and collaborated with team members to support event documentation needs.",
+    ],
+    tags: ["Photography", "Videography", "Archiving", "Teamwork"],
+    media: [],
   },
   {
-    title: "Data Science & Technical Certifications",
-    org: "Various Providers",
-    location: "Online",
-    year: "2024",
-    category: "Certification",
-    highlights: ["Completed certifications in data analytics, machine learning and cloud computing."],
-    tags: ["Certification", "Self-learning"],
-    media: sampleMedia(3),
+    title: "Design Committee",
+    org: "KPU HIMATIF",
+    role: "Member",
+    location: "Institut Teknologi Del",
+    year: "Oct – Dec 2025",
+    category: "Committee",
+    highlights: [
+      "Designed posters and digital publication materials for HIMATIF student elections, ensuring clear and consistent visual communication of election information and activities.",
+    ],
+    tags: ["Poster Design", "Digital Publication", "Visual Communication"],
+    media: [],
   },
 ];
 
 export const contacts = [
   {
     type: "LinkedIn",
-    handle: "your-linkedin",
+    handle: "threenines-lubis",
     desc: "Connect professionally — projects, collaborations, internship inquiries, or just to say hello.",
     cta: "View Profile",
     href: profile.socials.linkedin,
     icon: "link",
   },
   {
+    type: "GitHub",
+    handle: "Threenines39",
+    desc: "Repositories and code from my academic and personal projects.",
+    cta: "View GitHub",
+    href: profile.socials.github,
+    icon: "code",
+  },
+  {
     type: "Instagram",
-    handle: "@your-handle",
+    handle: "@threenines39",
     desc: "A more personal window — day-to-day life, learning, and the things I find worth sharing.",
     cta: "Follow",
     href: profile.socials.instagram,
@@ -374,8 +391,8 @@ export const contacts = [
   },
   {
     type: "Email",
-    handle: "your.email",
-    desc: "For research proposals, internship discussions, detailed enquiries, or anything that needs more than a DM.",
+    handle: "threenineslaurenzlubis",
+    desc: "For internship discussions, project collaborations, or anything that needs more than a DM.",
     cta: "Send Email",
     href: `mailto:${profile.email}`,
     icon: "mail",

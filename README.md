@@ -1,7 +1,20 @@
-# Portfolio Web
+# Portfolio — Threenines Laurenz Lubis
+
+Website portfolio **UI/UX Designer**, mahasiswa D3 Teknologi Informasi, Institut Teknologi Del.
 
 Next.js 16 · TypeScript · Tailwind CSS v4 · Motion (Framer Motion) · React Three Fiber + Rapier.
-Desain mengacu pada `docs/referensi/analisis.md`.
+
+## Isi halaman
+
+| Section | Isi |
+| --- | --- |
+| Hero | ID card 3D lanyard, nama (H1), ringkasan, tombol View Work & Download CV |
+| About | Kartu statistik dan bio |
+| Highlights | Tur 3D milestone (pendidikan, sertifikasi, kompetisi) yang bergerak mengikuti scroll |
+| Skills | Logo tools & bahasa, plus kelompok skill sesuai CV |
+| Projects | Proyek akademik dengan filter kategori, screenshot desain, dan kontribusi |
+| Experience | Timeline organisasi & kompetisi |
+| Contact | LinkedIn, GitHub, Instagram, Email |
 
 ## Menjalankan
 
@@ -11,20 +24,39 @@ npm run dev      # http://localhost:3000
 npm run build    # cek build produksi
 ```
 
-## Mengganti data placeholder
+## Mengubah konten
 
 Semua konten ada di **`src/data/portfolio.ts`** — komponen tidak perlu diubah.
 
-| Yang diganti | Di mana |
+| Yang diubah | Di mana |
 | --- | --- |
-| Nama, email, kampus, lokasi, link sosmed | `profile` |
-| Foto Intro / foto ID card 3D | `profile.photo`, `profile.cardPhoto` (taruh file di `public/images/`) |
-| CV | ganti `public/cv-placeholder.pdf` atau ubah `profile.cvUrl` |
-| Statistik bento & bio | `bentoStats`, `bio` |
-| Kartu 3D Tour | `milestones` (isi `image`) |
-| Tools | `skillsRowA`, `skillsRowB` (`slug` = nama ikon di simpleicons.org) |
-| Project | `projects` |
-| Pengalaman + dokumentasi | `experiences` → `media: [{ type: "image" \| "video", src: "/docs/x.jpg", caption }]` |
+| Nama, peran, email, kampus, lokasi, link sosmed | `profile` |
+| Teks ID card & tombol navbar | `profile.cardLabel`, `profile.initials`, `profile.navCta` |
+| Foto di ID card 3D | `profile.cardPhoto` (taruh file di `public/images/`) |
+| CV yang diunduh | `public/Threenines-Laurenz-Lubis-CV.pdf` (atau ubah `profile.cvUrl`) |
+| Topik di ticker bawah hero | `marqueeTopics` |
+| Kartu statistik & bio | `bentoStats`, `bio` |
+| Kartu Highlights | `milestones` (`icon` = posisi ilustrasi, atau isi `image` dengan foto) |
+| Logo tools & bahasa | `skillsRowA`, `skillsRowB` (`slug` = nama ikon di [simpleicons.org](https://simpleicons.org); kosongkan untuk ikon teks `abbr`) |
+| Kelompok skill | `skillGroups` |
+| Proyek & kategori filter | `projects`, `projectCategories` |
+| Pengalaman | `experiences` |
 | Kontak | `contacts` |
 
-Gambar/video yang `src`-nya kosong otomatis tampil sebagai placeholder bergradasi.
+### Gambar
+
+| Gambar | Lokasi file | Diisi di |
+| --- | --- | --- |
+| Screenshot proyek | `public/projects/` (disarankan `.webp`) | `projects[].preview` — `src`, `caption`, `width`, `height` |
+| Foto ID card | `public/images/` | `profile.cardPhoto` |
+| Foto milestone | `public/images/` | `milestones[].image` |
+| Dokumentasi pengalaman | `public/images/` | `experiences[].media` → `[{ type: "image" \| "video", src: "/images/x.jpg", caption }]` |
+
+- Proyek tanpa `preview` tampil dengan thumbnail placeholder.
+- Tombol **View Documentation** di Experience baru muncul jika `media` berisi file.
+- Tombol **View on GitHub** di kartu proyek baru muncul jika `github` diisi.
+- Gambar pratinjau link (Open Graph) dibuat otomatis dari `profile` oleh `src/app/opengraph-image.tsx`.
+
+## Catatan
+
+Folder `docs/` (CV sumber, screenshot mentah, referensi desain) hanya disimpan lokal dan tidak ikut repo — lihat `.gitignore`.

@@ -113,7 +113,7 @@ export const tools: Skill[] = [
   { name: "Canva", abbr: "Ca" },
   { name: "Adobe Photoshop", abbr: "Ps" },
   { name: "Katalon Studio", abbr: "K" },
-  { name: "ClickUp", slug: "clickup" },
+  { name: "Trello", slug: "trello" },
   { name: "Git", slug: "git" },
   { name: "GitHub", slug: "github" },
   { name: "VS Code", abbr: "VS" },

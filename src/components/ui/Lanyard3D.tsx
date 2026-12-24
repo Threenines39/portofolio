@@ -7,37 +7,27 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas, extend, useFrame, useThree, type ThreeElement } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useInView, useReducedMotion } from "motion/react";
 import { Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import {
-  BallCollider,
   CuboidCollider,
   Physics,
   RigidBody,
   useRopeJoint,
-  useSphericalJoint,
   type RapierRigidBody,
-  type RigidBodyProps,
 } from "@react-three/rapier";
-import { MeshLineGeometry, MeshLineMaterial } from "meshline";
 import { profile } from "@/data/portfolio";
 
-extend({ MeshLineGeometry, MeshLineMaterial });
-
-declare module "@react-three/fiber" {
-  interface ThreeElements {
-    meshLineGeometry: ThreeElement<typeof MeshLineGeometry>;
-    meshLineMaterial: Omit<ThreeElement<typeof MeshLineMaterial>, "args"> & {
-      args?: ConstructorParameters<typeof MeshLineMaterial>;
-    };
-  }
-}
-
+const CAMERA_Z = 30;
+const FOV = 11.65;
+const HALF_VIEW = CAMERA_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+const BAND_WIDTH = 0.18;
+const RING_RADIUS = 0.09;
 const CARD_W = 1.6;
 const CARD_H = 2.25;
 const CLIP_X = -0.15;
-const CLIP_Y = CARD_H / 2 + 0.33;
+const CLIP_Y = CARD_H / 2 + 0.24;
 
 /* ---------- Tekstur prosedural ---------- */
 
@@ -148,7 +138,7 @@ function useCardTexture() {
   return texture;
 }
 
-function useBandTexture() {
+function useBandTexture(compact: boolean) {
   return useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
@@ -160,65 +150,66 @@ function useBandTexture() {
     ctx.fillRect(0, 0, 512, 6);
     ctx.fillRect(0, 58, 512, 6);
     ctx.fillStyle = "#f5f0fa";
-    ctx.font = "700 26px sans-serif";
+    ctx.font = compact ? "700 32px sans-serif" : "700 26px sans-serif";
     ctx.textBaseline = "middle";
-    ctx.fillText(`${profile.cardLabel} • ${profile.initials} •`, 16, 33);
+    ctx.textAlign = "center";
+    const label = compact ? profile.initials : `${profile.cardLabel} • ${profile.initials}`;
+    ctx.fillText(label, 256, 33, 460);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     return tex;
-  }, []);
+  }, [compact]);
 }
 
 /* ---------- Band + kartu ---------- */
 
-function Band({ reduced }: { reduced: boolean }) {
+function BadgeScene({ reduced }: { reduced: boolean }) {
   const size = useThree((state) => state.size);
   const camera = useThree((state) => state.camera);
   const invalidate = useThree((state) => state.invalidate);
-  // Batasi lebar kartu pada tablet potret, tanpa mengubah panjang sendi fisika.
-  const zoom = Math.min(1, 2.35 * size.width / size.height, 1000 / size.height);
+  const compact = size.height < 360;
+  const zoom = compact ? HALF_VIEW / 1.93 : Math.min(1, 2.35 * size.width / size.height, 1000 / size.height);
+  const halfHeight = HALF_VIEW / zoom;
+
+  // Titik gantung (0, 0) selalu tepat di tengah sisi atas kanvas.
   useLayoutEffect(() => {
+    camera.position.y = -halfHeight;
     camera.zoom = zoom;
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
     invalidate();
-  }, [camera, invalidate, zoom]);
+  }, [camera, halfHeight, invalidate, zoom]);
+
+  // Tambah panjang hanya per satuan utuh agar sendi tidak dibuat ulang tiap piksel saat resize.
+  const length = compact ? 0.95 : 2.15 + Math.round(halfHeight - HALF_VIEW);
+  return <Band key={length} length={length} halfWidth={halfHeight * size.width / size.height} reduced={reduced} />;
+}
+
+type Drag = { grabOffset: THREE.Vector3; clipOffset: THREE.Vector3 };
+
+function Band({ length, halfWidth, reduced }: { length: number; halfWidth: number; reduced: boolean }) {
+  const invalidate = useThree((state) => state.invalidate);
   const band = useRef<THREE.Mesh>(null);
+  const ring = useRef<THREE.Mesh>(null);
   const fixed = useRef<RapierRigidBody>(null!);
-  const j1 = useRef<RapierRigidBody>(null!);
-  const j2 = useRef<RapierRigidBody>(null!);
-  const j3 = useRef<RapierRigidBody>(null!);
   const card = useRef<RapierRigidBody>(null!);
-  const lerped = useRef<{ j1?: THREE.Vector3; j2?: THREE.Vector3 }>({});
-
-  const vec = useMemo(() => new THREE.Vector3(), []);
-  const ang = useMemo(() => new THREE.Vector3(), []);
-  const rot = useMemo(() => new THREE.Vector3(), []);
-  const dir = useMemo(() => new THREE.Vector3(), []);
-
-  const segmentProps: RigidBodyProps = {
-    type: "dynamic",
-    canSleep: true,
-    colliders: false,
-    angularDamping: 4,
-    linearDamping: 4,
-  };
-
+  const target = useMemo(() => new THREE.Vector3(), []);
+  const clip = useMemo(() => new THREE.Vector3(), []);
   const cardTexture = useCardTexture();
-  const bandTexture = useBandTexture();
-  const [curve] = useState(
-    () =>
-      new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()])
-  );
-  curve.curveType = "chordal";
-
-  const [dragged, drag] = useState<THREE.Vector3 | false>(false);
+  const bandTexture = useBandTexture(length < 1);
+  const [dragged, drag] = useState<Drag | null>(null);
   const [hovered, hover] = useState(false);
 
-  useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 1]);
-  useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1]);
-  useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1]);
-  useSphericalJoint(j3, card, [[0, 0, 0], [CLIP_X, CLIP_Y, 0]]);
+  useRopeJoint(fixed, card, [[0, 0, 0], [CLIP_X, CLIP_Y, 0], length]);
+
+  // Rapier meneruskan kecepatan pointer ketika kartu kembali dinamis.
+  // Batasi momentum satu kali saat dilepas, termasuk setelah sapuan cepat.
+  useEffect(() => {
+    if (dragged || !card.current) return;
+    const { x, y } = card.current.linvel();
+    card.current.setLinvel(target.set(x, y, 0).clampLength(0, 1.6), true);
+    invalidate();
+  }, [dragged, invalidate, target]);
 
   useEffect(() => {
     if (!hovered && !dragged) return;
@@ -234,118 +225,102 @@ function Band({ reduced }: { reduced: boolean }) {
     bandTexture.dispose();
   }, [bandTexture, cardTexture]);
 
-  useFrame((state, delta) => {
-    if (dragged) {
-      vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
-      dir.copy(vec).sub(state.camera.position).normalize();
-      vec.add(dir.multiplyScalar(state.camera.position.length()));
-      [card, j1, j2, j3, fixed].forEach((r) => r.current?.wakeUp());
-      card.current?.setNextKinematicTranslation({
-        x: vec.x - dragged.x,
-        y: vec.y - dragged.y,
-        z: vec.z - dragged.z,
-      });
-    }
-    if (!fixed.current || !j1.current || !j2.current || !j3.current || !card.current) return;
+  // Sebelum langkah fisika, proyeksikan pointer ke bidang kartu dan batasi tarikan
+  // di dalam jangkauan tali agar kartu tidak menyentak saat dilepas.
+  useFrame(({ pointer, camera }) => {
+    if (!dragged || !card.current) return;
+    target.set(pointer.x, pointer.y, 0.5).unproject(camera).sub(camera.position);
+    target.multiplyScalar(-camera.position.z / target.z).add(camera.position).sub(dragged.grabOffset);
 
-    // haluskan titik tengah tali agar tidak bergetar
-    const dt = Math.min(delta, 1 / 30);
-    (["j1", "j2"] as const).forEach((key) => {
-      const body = key === "j1" ? j1.current : j2.current;
-      const t = body.translation();
-      const cur = (lerped.current[key] ??= new THREE.Vector3(t.x, t.y, t.z));
-      const target = vec.set(t.x, t.y, t.z);
-      const clamped = Math.max(0.1, Math.min(1, cur.distanceTo(target)));
-      cur.lerp(target, Math.min(1, dt * clamped * 50));
-    });
+    const limit = Math.max(0, halfWidth - CARD_W / 2 - 0.16);
+    target.x = THREE.MathUtils.clamp(target.x, -limit, limit);
+    target.add(dragged.clipOffset);
+    const minDrop = Math.min(1, length * 0.5);
+    const reach = Math.sqrt(length ** 2 - minDrop ** 2);
+    target.x = THREE.MathUtils.clamp(target.x, -reach, reach);
+    target.y = THREE.MathUtils.clamp(target.y, -Math.sqrt(length ** 2 - target.x ** 2), -minDrop);
+    target.sub(dragged.clipOffset);
+    target.z = 0;
+    card.current.wakeUp();
+    card.current.setNextKinematicTranslation(target);
+  }, -2);
 
-    curve.points[0].copy(j3.current.translation() as THREE.Vector3);
-    curve.points[1].copy(lerped.current.j2!);
-    curve.points[2].copy(lerped.current.j1!);
-    curve.points[3].copy(fixed.current.translation() as THREE.Vector3);
-    curve.points[3].y = Math.max(curve.points[3].y, 3.1 / zoom);
-    (band.current?.geometry as unknown as MeshLineGeometry | undefined)?.setPoints(curve.getPoints(32));
-
-    // kartu cenderung kembali menghadap depan
-    ang.copy(card.current.angvel() as THREE.Vector3);
-    rot.copy(card.current.rotation() as unknown as THREE.Vector3);
-    card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z }, false);
+  // Baca posisi cincin setelah interpolasi Rapier. Satu pita datar menghindari
+  // lipatan pada sambungan dan menjaga ukuran cetakan saat pita memendek.
+  useFrame(() => {
+    if (!ring.current || !band.current) return;
+    ring.current.getWorldPosition(clip);
+    const span = Math.max(0, clip.length() - RING_RADIUS / 2);
+    band.current.rotation.z = Math.atan2(clip.y, clip.x);
+    band.current.position.copy(clip).setLength(span / 2);
+    band.current.scale.x = span;
+    bandTexture.repeat.x = span / (BAND_WIDTH * 8);
+    bandTexture.offset.x = (1 - bandTexture.repeat.x) / 2;
   });
 
   return (
     <>
-      <group position={[0, 4, 0]}>
-        <RigidBody ref={fixed} {...segmentProps} type="fixed" />
-        <RigidBody position={[0, -1, 0]} ref={j1} {...segmentProps}>
-          <BallCollider args={[0.1]} />
-        </RigidBody>
-        <RigidBody position={[0, -2, 0]} ref={j2} {...segmentProps}>
-          <BallCollider args={[0.1]} />
-        </RigidBody>
-        <RigidBody position={[0, -3, 0]} ref={j3} {...segmentProps}>
-          <BallCollider args={[0.1]} />
-        </RigidBody>
-        <RigidBody
-          position={[reduced ? 0 : 0.52, -3 - CLIP_Y, 0]}
-          rotation={[0, 0, reduced ? Math.atan2(CLIP_X, CLIP_Y) : 0.1]}
-          ref={card}
-          {...segmentProps}
-          type={dragged ? "kinematicPosition" : "dynamic"}
+      <RigidBody ref={fixed} type="fixed" colliders={false} />
+      <RigidBody
+        position={[reduced ? 0 : 0.52, -length - CLIP_Y, 0]}
+        rotation={[0, 0, reduced ? Math.atan2(CLIP_X, CLIP_Y) : 0.1]}
+        ref={card}
+        colliders={false}
+        enabledTranslations={[true, true, false]}
+        enabledRotations={[false, false, true]}
+        angularDamping={4}
+        linearDamping={4}
+        type={dragged ? "kinematicPosition" : "dynamic"}
+      >
+        <CuboidCollider args={[CARD_W / 2, CARD_H / 2, 0.01]} />
+        <group
+          onPointerOver={() => hover(true)}
+          onPointerOut={() => hover(false)}
+          onPointerCancel={() => drag(null)}
+          onPointerUp={(e) => {
+            (e.target as Element).releasePointerCapture?.(e.pointerId);
+            drag(null);
+          }}
+          onPointerDown={(e) => {
+            if (!ring.current) return;
+            e.stopPropagation();
+            invalidate();
+            (e.target as Element).setPointerCapture?.(e.pointerId);
+            const center = e.eventObject.getWorldPosition(new THREE.Vector3());
+            drag({
+              grabOffset: e.point.clone().sub(center),
+              clipOffset: ring.current.getWorldPosition(new THREE.Vector3()).sub(center),
+            });
+          }}
         >
-          <CuboidCollider args={[CARD_W / 2, CARD_H / 2, 0.01]} />
-          <group
-            onPointerOver={() => hover(true)}
-            onPointerOut={() => hover(false)}
-            onPointerCancel={() => drag(false)}
-            onPointerUp={(e) => {
-              (e.target as Element).releasePointerCapture?.(e.pointerId);
-              drag(false);
-            }}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              invalidate();
-              (e.target as Element).setPointerCapture?.(e.pointerId);
-              const t = card.current.translation();
-              drag(new THREE.Vector3().copy(e.point).sub(new THREE.Vector3(t.x, t.y, t.z)));
-            }}
-          >
-            {/* badan kartu */}
-            <RoundedBox args={[CARD_W, CARD_H, 0.03]} radius={0.06} smoothness={4}>
-              <meshPhysicalMaterial color="#f4effa" clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} />
-            </RoundedBox>
-            {/* sisi depan bertekstur */}
-            <mesh position={[0, 0, 0.0165]}>
-              <planeGeometry args={[CARD_W - 0.06, CARD_H - 0.06]} />
-              <meshBasicMaterial map={cardTexture} toneMapped={false} />
-            </mesh>
-            {/* sisi belakang */}
-            <mesh position={[0, 0, -0.0165]} rotation={[0, Math.PI, 0]}>
-              <planeGeometry args={[CARD_W - 0.06, CARD_H - 0.06]} />
-              <meshStandardMaterial color="#2e0249" roughness={0.6} />
-            </mesh>
-            {/* klip logam */}
-            <mesh position={[CLIP_X, CARD_H / 2 + 0.08, 0]}>
-              <boxGeometry args={[0.36, 0.16, 0.06]} />
-              <meshStandardMaterial color="#b8b4c4" metalness={0.9} roughness={0.25} />
-            </mesh>
-            <mesh position={[CLIP_X, CARD_H / 2 + 0.24, 0]} rotation={[0, 0, Math.PI / 2]}>
-              <torusGeometry args={[0.09, 0.025, 12, 24]} />
-              <meshStandardMaterial color="#b8b4c4" metalness={0.9} roughness={0.25} />
-            </mesh>
-          </group>
-        </RigidBody>
-      </group>
+          {/* badan kartu */}
+          <RoundedBox args={[CARD_W, CARD_H, 0.03]} radius={0.06} smoothness={4}>
+            <meshPhysicalMaterial color="#f4effa" clearcoat={1} clearcoatRoughness={0.15} roughness={0.5} />
+          </RoundedBox>
+          {/* sisi depan bertekstur */}
+          <mesh position={[0, 0, 0.0165]}>
+            <planeGeometry args={[CARD_W - 0.06, CARD_H - 0.06]} />
+            <meshBasicMaterial map={cardTexture} toneMapped={false} />
+          </mesh>
+          {/* sisi belakang */}
+          <mesh position={[0, 0, -0.0165]} rotation={[0, Math.PI, 0]}>
+            <planeGeometry args={[CARD_W - 0.06, CARD_H - 0.06]} />
+            <meshStandardMaterial color="#2e0249" roughness={0.6} />
+          </mesh>
+          {/* klip logam */}
+          <mesh position={[CLIP_X, CARD_H / 2 + 0.08, 0]}>
+            <boxGeometry args={[0.36, 0.16, 0.06]} />
+            <meshStandardMaterial color="#b8b4c4" metalness={0.9} roughness={0.25} />
+          </mesh>
+          <mesh ref={ring} position={[CLIP_X, CLIP_Y, 0]}>
+            <torusGeometry args={[RING_RADIUS, 0.025, 12, 24]} />
+            <meshStandardMaterial color="#b8b4c4" metalness={0.9} roughness={0.25} />
+          </mesh>
+        </group>
+      </RigidBody>
       <mesh ref={band}>
-        <meshLineGeometry />
-        <meshLineMaterial
-          color="white"
-          depthTest={false}
-          resolution={new THREE.Vector2(size.width, size.height)}
-          useMap={1}
-          map={bandTexture}
-          repeat={new THREE.Vector2(-1.25, 1)}
-          lineWidth={1.85 * zoom}
-        />
+        <planeGeometry args={[1, BAND_WIDTH]} />
+        <meshBasicMaterial map={bandTexture} toneMapped={false} />
       </mesh>
     </>
   );
@@ -361,15 +336,15 @@ export default function Lanyard3D({ className = "", gravity = [0, -40, 0] }: Pro
   return (
     <div ref={wrapper} className={className}>
       <Canvas
-        camera={{ position: [0, 0, 30], fov: 11.65 }}
+        camera={{ position: [0, 0, CAMERA_Z], fov: FOV }}
         frameloop={inView ? "demand" : "never"}
         dpr={[1, 1.5]}
         gl={{ alpha: true, antialias: true }}
         onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), 0)}
       >
         <ambientLight intensity={Math.PI} />
-        <Physics gravity={gravity} timeStep={1 / 60} interpolate>
-          <Band reduced={!!reduced} />
+        <Physics gravity={gravity} timeStep={1 / 60} interpolate updatePriority={-1}>
+          <BadgeScene reduced={!!reduced} />
         </Physics>
         <Environment blur={0.75}>
           <Lightformer intensity={2} color="white" position={[0, -1, 5]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />

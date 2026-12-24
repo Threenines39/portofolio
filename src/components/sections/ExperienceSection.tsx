@@ -1,11 +1,36 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { Images } from "lucide-react";
 import { experiences, type Experience } from "@/data/portfolio";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { MediaLightbox } from "@/components/ui/MediaLightbox";
 
-function TimelineEntry({ exp, onOpenMedia }: { exp: Experience; onOpenMedia: () => void }) {
+type EntryProps = { exp: Experience; onOpenMedia: () => void };
+
+function TimelineStep({ last, ...entry }: EntryProps & { last: boolean }) {
+  const step = useRef<HTMLLIElement>(null);
+  const { scrollYProgress } = useScroll({ target: step, offset: ["start 60%", "end 60%"] });
+  // Isi kotak terlebih dahulu, lalu teruskan garis sampai ke kotak berikutnya.
+  const fill = useTransform(scrollYProgress, [0, 0.12], [0, 1]);
+  const line = useTransform(scrollYProgress, [0.12, 1], [0, 1]);
+
+  return (
+    <li ref={step} className="relative pb-8 pl-8 last:pb-0 sm:pl-11">
+      {!last && (
+        <span aria-hidden className="absolute top-2 left-[7px] h-full w-0.5 bg-plum/15">
+          <motion.span className="timeline-fill block size-full origin-top bg-violet" style={{ scaleY: line }} />
+        </span>
+      )}
+      <span aria-hidden className="absolute top-px left-0 size-4 border-2 border-violet bg-white p-0.5">
+        <motion.span className="timeline-fill block size-full origin-top bg-violet" style={{ scaleY: fill }} />
+      </span>
+      <TimelineEntry {...entry} />
+    </li>
+  );
+}
+
+function TimelineEntry({ exp, onOpenMedia }: EntryProps) {
   return (
     <article className="border-b border-plum/15 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -49,17 +74,16 @@ export function ExperienceSection() {
         />
       </div>
 
-      <div className="relative">
-        <span aria-hidden className="timeline-line absolute top-2 bottom-0 left-[5px] w-px bg-violet/40" />
-        <ol className="space-y-8">
-          {experiences.map((exp) => (
-            <li key={exp.title} className="relative pl-7 sm:pl-10">
-              <span aria-hidden className="absolute top-[3px] left-0 size-3 border-2 border-violet bg-white" />
-              <TimelineEntry exp={exp} onOpenMedia={() => setActive(exp)} />
-            </li>
-          ))}
-        </ol>
-      </div>
+      <ol>
+        {experiences.map((exp, index) => (
+          <TimelineStep
+            key={exp.title}
+            exp={exp}
+            last={index === experiences.length - 1}
+            onOpenMedia={() => setActive(exp)}
+          />
+        ))}
+      </ol>
 
       <MediaLightbox
         open={!!active}

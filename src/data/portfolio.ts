@@ -31,9 +31,9 @@ export const profile = {
   available: true,
   availabilityText: "Open to UI/UX design internships",
   intro:
-    "I design and test web and mobile interfaces. I’ve worked on a site for ordering Batak Toba ceremony packages and an app for readers and writers.",
+    "I’m an Information Technology student who designs web and mobile interfaces. I turn requirements into clear user flows, wireframes and prototypes, then test them to make sure they work.",
   rolePills: ["User Flow Design", "Wireframing & Prototyping", "Interface Design"],
-  tagline: "Clear flows and interfaces — designed, then tested.",
+  tagline: "Clear flows and interfaces, designed and then tested.",
   socials: {
     linkedin: "https://www.linkedin.com/in/threenines-lubis-83297036a/",
     instagram: "https://www.instagram.com/threenines39?cnvx=dzgycDVhdXNiYzlr",
@@ -58,7 +58,7 @@ export const bio = [
   },
   {
     title: "What I Do",
-    text: "I design how a product feels to use: mapping user flows, sketching low-fidelity wireframes, and turning them into prototypes and interfaces in Figma — for web and mobile.",
+    text: "I design how a product feels to use: mapping user flows, sketching low-fidelity wireframes, and turning them into prototypes and interfaces in Figma for web and mobile.",
   },
   {
     title: "How I Work",
@@ -97,7 +97,7 @@ export const milestones = [
     image: undefined as string | undefined,
   },
   {
-    title: "UX Design Competition — IT Creative Competition",
+    title: "UX Design Competition at IT Creative Competition",
     year: "2026",
     desc: "Participant · built the initial user flow, low-fidelity wireframes and UI.",
     icon: 3,
@@ -113,7 +113,6 @@ export const tools: Skill[] = [
   { name: "Canva", abbr: "Ca" },
   { name: "Adobe Photoshop", abbr: "Ps" },
   { name: "Katalon Studio", abbr: "K" },
-  { name: "Trello", slug: "trello" },
   { name: "ClickUp", slug: "clickup" },
   { name: "Git", slug: "git" },
   { name: "GitHub", slug: "github" },
@@ -173,13 +172,13 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "tobaulaon",
-    title: "TobaUlaon — Batak Toba Cultural Product & Service Website",
+    title: "TobaUlaon: Batak Toba Cultural Product & Service Website",
     categories: ["UI/UX Design", "Software Testing"],
     period: "Sep – Dec 2026",
     role: "UI design & system testing",
     preview: {
       src: "/projects/tobaulaon.webp",
-      caption: "TobaUlaon homepage — ready-made and custom packages for Batak Toba ceremonies, confirmed via WhatsApp.",
+      caption: "TobaUlaon homepage with ready-made and custom packages for Batak Toba ceremonies, confirmed via WhatsApp.",
       width: 1572,
       height: 733,
     },
@@ -194,7 +193,7 @@ export const projects: Project[] = [
   },
   {
     id: "pardede-catering",
-    title: "Pardede Catering Ordering Application — Web & Mobile",
+    title: "Pardede Catering Ordering Application (Web & Mobile)",
     categories: ["UI/UX Design", "Software Testing"],
     period: "Jan – Jun 2026",
     role: "UI/UX design & testing",
@@ -210,13 +209,13 @@ export const projects: Project[] = [
   },
   {
     id: "readify",
-    title: "Readify — Digital Reading Mobile Application",
+    title: "Readify: Digital Reading Mobile Application",
     categories: ["UI/UX Design", "System Analysis"],
     period: "Nov – Dec 2025",
     role: "UI & database design",
     preview: {
       src: "/projects/readify.webp",
-      caption: "Readify mobile UI — login, register, home, categories, writing a new story, rating, reading and profile screens.",
+      caption: "Readify mobile UI: login, register, home, categories, writing a new story, rating, reading and profile screens.",
       width: 1465,
       height: 1074,
     },
@@ -230,7 +229,7 @@ export const projects: Project[] = [
   },
   {
     id: "rumah-kreatif-toba",
-    title: "Rumah Kreatif Toba Information System — UI/UX Design",
+    title: "Rumah Kreatif Toba Information System (UI/UX Design)",
     categories: ["UI/UX Design"],
     period: "Sep – Dec 2025",
     role: "UI/UX design",
@@ -291,7 +290,7 @@ export type Experience = {
 // Urutan: terbaru lebih dulu. Tambahkan foto ke `media` agar tombol dokumentasi muncul.
 export const experiences: Experience[] = [
   {
-    title: "Participant — UX Design Competition",
+    title: "Participant, UX Design Competition",
     org: "IT Creative Competition 2026",
     year: "Nov 2026",
     category: "Competition",

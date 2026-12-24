@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { profile } from "@/data/portfolio";
 
 // Gambar pratinjau saat link portfolio dibagikan (WhatsApp, LinkedIn, dll.).
-export const alt = `${profile.name} — ${profile.role}`;
+export const alt = `${profile.name} | ${profile.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

@@ -1,59 +1,150 @@
 "use client";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Instrument_Serif } from "next/font/google";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { contacts, profile } from "@/data/portfolio";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
-import { DecryptedText } from "@/components/ui/DecryptedText";
-import { Icon } from "@/components/ui/Icon";
+import { GithubIcon, InstagramIcon, LinkedinIcon } from "@/components/ui/Icon";
+import styles from "./ContactSection.module.css";
+
+const serif = Instrument_Serif({ weight: "400", style: "italic", subsets: ["latin"], preload: false });
+const socialIcons = { LinkedIn: LinkedinIcon, GitHub: GithubIcon, Instagram: InstagramIcon };
+
+function CopyEmail() {
+  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  async function copy() {
+    window.clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setStatus("copied");
+    } catch {
+      setStatus("error");
+    }
+    timer.current = window.setTimeout(() => setStatus("idle"), 3500);
+  }
+
+  return (
+    <div className={`copy-email ${styles.copy}`}>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label="Copy email address"
+        data-copied={status === "copied"}
+      >
+        {status === "copied" ? <Check /> : <Copy />}
+      </button>
+      <span aria-hidden hidden={status === "error"} className={styles.hint} data-visible={status === "copied"}>
+        {status === "copied" ? "Copied" : "Copy email"}
+      </span>
+      <span role="status" aria-live="polite" className={status === "error" ? styles.error : "sr-only"}>
+        {status === "copied" && "Copied"}
+        {status === "error" && "Couldn’t copy automatically. Select the address to copy it."}
+      </span>
+    </div>
+  );
+}
+
+function PaperPlane() {
+  return (
+    <svg className={styles.art} viewBox="0 0 560 430" fill="none" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="flight-path" x1="0" x2="295" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#c7a8ff" stopOpacity="0" />
+          <stop offset=".45" stopColor="#b898f4" />
+          <stop offset="1" stopColor="#efdcff" />
+        </linearGradient>
+        <linearGradient id="paper-far" x1="135" y1="133" x2="215" y2="244" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#fffaff" />
+          <stop offset=".29" stopColor="#e2d6fc" />
+          <stop offset=".66" stopColor="#ae90e4" />
+          <stop offset="1" stopColor="#583690" />
+        </linearGradient>
+        <linearGradient id="paper-fold" x1="258" y1="184" x2="295" y2="233" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#56348d" />
+          <stop offset=".42" stopColor="#8964cc" />
+          <stop offset="1" stopColor="#cfb3ff" />
+        </linearGradient>
+        <linearGradient id="paper-shadow" x1="260" y1="299" x2="311" y2="207" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#a887eb" />
+          <stop offset=".52" stopColor="#5c38a5" />
+          <stop offset="1" stopColor="#1c0d37" />
+        </linearGradient>
+        <linearGradient id="paper-near" x1="303" y1="188" x2="459" y2="279" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#fffaff" />
+          <stop offset=".25" stopColor="#f1eaff" />
+          <stop offset=".72" stopColor="#c7adfb" />
+          <stop offset="1" stopColor="#8862c9" />
+        </linearGradient>
+      </defs>
+
+      {/* The flight path uses the same Bézier handles as the hero. */}
+      <g stroke="url(#flight-path)" strokeWidth="1.5" strokeLinecap="round">
+        <path d="M-12 366C105 440 237 307 156 282C84 260 130 465 288 266" strokeDasharray="5 8" />
+        <path d="M84 260 237 307" strokeWidth="1" opacity=".7" />
+      </g>
+      <g fill="#ddc7ff">
+        <circle cx="84" cy="260" r="3" />
+        <circle cx="237" cy="307" r="3" />
+        <rect x="152" y="278" width="8" height="8" transform="rotate(17 156 282)" />
+      </g>
+
+      <g className={styles.plane} strokeLinejoin="round">
+        <path d="M100 152 511 43 267 199Z" fill="url(#paper-far)" stroke="#dfceff" />
+        <path d="M267 199 511 43 264 303Z" fill="url(#paper-fold)" stroke="#b294e6" />
+        <path d="M264 303 297 214 511 43Z" fill="url(#paper-shadow)" stroke="#8561c7" />
+        <path d="M297 214 511 43 404 306Z" fill="url(#paper-near)" stroke="#efdeff" />
+        <path d="M100 152 511 43 297 214" stroke="white" strokeWidth="1.6" />
+        <path d="M267 199 511 43" stroke="#fff6ff" strokeOpacity=".6" />
+      </g>
+    </svg>
+  );
+}
 
 export function ContactSection() {
+  const [mailbox, domain] = profile.email.split("@");
   return (
-    <section id="contact" className="section-shell section-space border-t border-plum/15">
-      <SectionHeader
-        align="center"
-        gradientBar={false}
-        eyebrow="Contact"
-        title="Let's Connect."
-        subtitle="Have a UI/UX project or internship in mind? I'd be glad to talk."
-      />
+    <section id="contact" aria-labelledby="contact-title" className={styles.contact}>
+      <div className="section-shell">
+        <div className={styles.intro}>
+          <div className={styles.copyBlock}>
+            <p className={`eyebrow ${styles.label}`}>Contact</p>
+            <h2 id="contact-title" className={styles.title}>
+              Let’s <em className={serif.className}>talk</em>
+            </h2>
+            <p className={styles.invitation}>
+              {profile.available && <span>I’m looking for a UI/UX internship. </span>}
+              I’d love to hear what your team is building.
+            </p>
+            <div className={styles.actions}>
+              <a href={`mailto:${profile.email}`} className={styles.email}>
+                <span>{mailbox}<wbr />@{domain}</span>
+                <ArrowUpRight aria-hidden />
+              </a>
+              <CopyEmail />
+            </div>
+          </div>
+          <PaperPlane />
+        </div>
 
-      <div className="mx-auto mt-9 grid max-w-4xl gap-4 md:mt-12 md:gap-5 sm:grid-cols-2">
-        {contacts.map((c) => (
-          <a
-            key={c.type}
-            href={c.href}
-            target={c.href.startsWith("mailto:") ? undefined : "_blank"}
-            rel="noopener noreferrer"
-            className="settle block h-full rounded-2xl"
-          >
-            <SpotlightCard className="h-full rounded-2xl border border-plum/10 border-t-2 border-t-plum bg-light-card p-5 shadow-[0_12px_30px_-24px_#26044288] transition duration-300 hover:shadow-[0_18px_36px_-22px_#26044266] motion-safe:hover:-translate-y-1 sm:p-6">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-plum/10 text-plum transition-colors duration-200 group-hover:bg-plum group-hover:text-white">
-                  <Icon name={c.icon} className="size-5" />
-                </span>
-                <p className="eyebrow text-[0.7rem] text-plum">{c.type}</p>
-              </div>
-              <DecryptedText text={c.handle} className="mt-5 block text-[clamp(1rem,2.25vw,1.35rem)] font-extrabold leading-snug tracking-tight text-ink [overflow-wrap:anywhere]" />
-              <p className="mt-2 text-sm leading-relaxed text-pretty text-body sm:min-h-[3lh]">{c.desc}</p>
-              <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-bold text-violet-deep">
-                {c.cta} <ArrowUpRight className="link-arrow size-4" />
-              </span>
-            </SpotlightCard>
-          </a>
-        ))}
-      </div>
-
-      {/* Ringkasan ajakan: satu tombol email + status ketersediaan */}
-      <div className="mt-10 flex flex-col items-center gap-4">
-        <a
-          href={`mailto:${profile.email}`}
-          className="action action-primary min-h-12"
-        >
-          <Mail className="h-4 w-4" /> Email me directly <ArrowUpRight className="h-4 w-4" />
-        </a>
-        <span className="inline-flex items-center gap-2 font-mono text-[0.7rem] text-plum">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald" /> {profile.availabilityText}
-        </span>
+        <ul className={styles.socials}>
+          {contacts.map((contact) => {
+            const Icon = socialIcons[contact.type];
+            return (
+              <li key={contact.type}>
+                <a href={contact.href} target="_blank" rel="noopener noreferrer">
+                  <Icon className={styles.brand} />
+                  <span>
+                    {contact.type}
+                    <span className={styles.handle}>{contact.handle}</span>
+                  </span>
+                  <ArrowUpRight className={styles.arrow} aria-hidden />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

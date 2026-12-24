@@ -12,12 +12,12 @@
   max-width: 74rem;
   margin-inline: auto;
   padding-inline: clamp(1.5rem, 6vw, 3rem);
-  min-height: calc(100svh - 2.875rem);
+  min-height: 100svh;
 }
 
 .art {
   position: relative;
-  height: clamp(15rem, 34svh, 21rem);
+  height: clamp(17rem, 34svh, 21rem);
   margin-inline: -1.5rem;
   display: grid;
   place-items: center;
@@ -51,10 +51,30 @@
   mask-image: linear-gradient(90deg, transparent, black 20% 80%, transparent);
 }
 
+.badge {
+  --anchor: 5.2rem;
+  clip-path: inset(var(--anchor) -10% -10%);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.badge::after {
+  content: "";
+  position: absolute;
+  top: var(--anchor);
+  width: 3rem;
+  height: 0.4rem;
+  border-radius: 1rem;
+  background: var(--color-plum-deep);
+  box-shadow: 0 0 0 2px #ffffff99;
+}
+
 .lanyard {
   position: absolute;
-  inset: -18% 0 auto;
-  height: 145%;
+  inset: -12% 0 auto;
+  height: 137%;
   touch-action: pan-y;
 }
 
@@ -62,7 +82,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  margin-top: 4rem;
+  margin-top: max(4rem, 10svh);
   height: min(56%, 19rem);
   aspect-ratio: 1 / 1.4;
   border: 5px solid white;
@@ -70,18 +90,17 @@
   background: var(--color-plum);
   color: white;
   rotate: -5deg;
+  transform-origin: top;
 }
 .fallback::before {
   content: "";
   position: absolute;
   bottom: 100%;
+  transform: rotate(5deg);
+  transform-origin: bottom;
   width: 13%;
   height: 100vh;
   background: var(--color-plum);
-}
-
-@media (scripting: enabled) {
-  .fallback[data-pending="true"] { visibility: hidden; }
 }
 
 .copy {
@@ -136,8 +155,9 @@
 @media (min-width: 48rem) {
   .grid { grid-template-columns: 41% minmax(0, 1fr); }
   .art { height: 100%; margin-inline: -3rem 2.25rem; }
-  .art::after { inset: 78% 5% 13%; }
+  .art::after { inset: 81% 5% 10%; }
   .curve { width: 132%; top: 51%; }
+  .badge { --anchor: 0px; top: 6.5rem; }
   .lanyard { inset: 0; height: 100%; }
   .copy { padding-block: 7.5rem 4.5rem; }
   .frame { margin-block: 3.25rem; }

@@ -9,12 +9,12 @@ Next.js 16 · TypeScript · Tailwind CSS v4 · Motion (Framer Motion) · React T
 | Section | Isi |
 | --- | --- |
 | Hero | ID card 3D lanyard, nama (H1), ringkasan, tombol View Work & Download CV |
-| About | Kartu statistik dan bio |
+| About | IPK, sertifikasi, jumlah proyek UI/UX, dan bio |
 | Highlights | Tur 3D milestone (pendidikan, sertifikasi, kompetisi) yang bergerak mengikuti scroll |
-| Skills | Logo tools & bahasa, plus kelompok skill sesuai CV |
-| Projects | Proyek akademik dengan filter kategori, screenshot desain, dan kontribusi |
+| Skills | Kelompok keahlian dan grid logo lokal |
+| Projects | Proyek UI/UX dengan filter, pratinjau, dan detail. Proyek lain diringkas di bawahnya |
 | Experience | Timeline organisasi & kompetisi |
-| Contact | LinkedIn, GitHub, Instagram, Email |
+| Contact | Alamat email dengan tombol salin, LinkedIn, GitHub, dan Instagram |
 
 ## Menjalankan
 
@@ -34,14 +34,19 @@ Semua konten ada di **`src/data/portfolio.ts`** — komponen tidak perlu diubah.
 | Teks ID card & tombol navbar | `profile.cardLabel`, `profile.initials`, `profile.navCta` |
 | Foto di ID card 3D | `profile.cardPhoto` (taruh file di `public/images/`) |
 | CV yang diunduh | `public/Threenines-Laurenz-Lubis-CV.pdf` (atau ubah `profile.cvUrl`) |
-| Topik di ticker bawah hero | `marqueeTopics` |
-| Kartu statistik & bio | `bentoStats`, `bio` |
+| IPK, sertifikasi & bio | `gpa`, `milestones`, `bio` |
 | Kartu Highlights | `milestones` (`icon` = posisi ilustrasi, atau isi `image` dengan foto) |
-| Logo tools & bahasa | `skillsRowA`, `skillsRowB` (`slug` = nama ikon di [simpleicons.org](https://simpleicons.org); kosongkan untuk ikon teks `abbr`) |
+| Logo tools & bahasa | `tools` dengan `slug` sesuai nama file `public/logos/<slug>.svg` dari [Simple Icons](https://simpleicons.org) atau `abbr` untuk singkatan |
 | Kelompok skill | `skillGroups` |
 | Proyek & kategori filter | `projects`, `projectCategories` |
 | Pengalaman | `experiences` |
-| Kontak | `contacts` |
+| Kontak | `profile.email`, `contacts` |
+
+### Detail proyek
+
+- Kategori `UI/UX Design` menentukan proyek yang tampil sebagai kartu. Filter juga berlaku untuk daftar **Other academic work**.
+- Isi `role`, `team`, `duration`, dan `tools` hanya jika informasinya tersedia. Periode selalu berasal dari `period`.
+- Isi `caseStudy` setelah Ines mengonfirmasi datanya. Tipe `CaseStudy` memuat `problem`, `process` (urutan langkah), `decisions` (judul, catatan, dan teks sebelum/sesudah jika tersedia), serta `outcome` (hasil pengujian). Tanpa data ini, ringkasan dan kontribusi tetap tampil.
 
 ### Gambar
 
@@ -52,7 +57,7 @@ Semua konten ada di **`src/data/portfolio.ts`** — komponen tidak perlu diubah.
 | Foto milestone | `public/images/` | `milestones[].image` |
 | Dokumentasi pengalaman | `public/images/` | `experiences[].media` → `[{ type: "image" \| "video", src: "/images/x.jpg", caption }]` |
 
-- Proyek tanpa `preview` tampil dengan thumbnail placeholder.
+- Untuk Pardede Catering dan Rumah Kreatif Toba, tambahkan `preview` untuk mengganti diagram `stages` dengan screenshot asli.
 - Tombol **View Documentation** di Experience baru muncul jika `media` berisi file.
 - Tombol **View on GitHub** di kartu proyek baru muncul jika `github` diisi.
 - Gambar pratinjau link (Open Graph) dibuat otomatis dari `profile` oleh `src/app/opengraph-image.tsx`.

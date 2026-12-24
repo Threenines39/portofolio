@@ -1,82 +1,41 @@
-"use client";
-import { useState } from "react";
-import { skillGroups, skillsRowA, skillsRowB, type Skill } from "@/data/portfolio";
-import { MarqueeRow } from "@/components/ui/MarqueeRow";
+import Image from "next/image";
+import { skillGroups, tools } from "@/data/portfolio";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { Icon } from "@/components/ui/Icon";
-
-function SkillLogo({ name, slug, abbr }: Skill) {
-  const [failed, setFailed] = useState(false);
-  if (!slug || failed) {
-    return (
-      <span className="grid h-5 min-w-5 place-items-center rounded bg-plum px-0.5 text-[0.55rem] font-bold tracking-tight text-white">
-        {abbr ?? name[0]}
-      </span>
-    );
-  }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={`https://cdn.simpleicons.org/${slug}`} loading="lazy" decoding="async" alt="" className="h-5 w-5" onError={() => setFailed(true)} />
-  );
-}
-
-function SkillCard(skill: Skill) {
-  return (
-    <div className="mx-2 flex items-center gap-2.5 rounded-xl border border-white bg-white px-4 py-3 text-sm font-semibold text-ink shadow-[0_8px_24px_-12px_rgba(46,2,73,0.3)]">
-      <SkillLogo {...skill} />
-      {skill.name}
-    </div>
-  );
-}
 
 export function SkillsSection() {
   return (
-    <section id="skills" className="section-space">
-      <div className="section-shell">
-        <SectionHeader
-          align="center"
-          gradientBar={false}
-          eyebrow="Skills"
-          title={
-            <>
-              Tech Skills<span className="text-magenta">.</span>
-            </>
-          }
-          subtitle="Design tools I work in every day, plus the languages and frameworks that keep my designs buildable."
-        />
-      </div>
-      <div className="mx-auto mt-7 max-w-5xl space-y-2 md:mt-10">
-        <MarqueeRow duration={32} className="py-2">
-          {skillsRowA.map((s) => (
-            <SkillCard key={s.name} {...s} />
-          ))}
-        </MarqueeRow>
-        <MarqueeRow duration={32} reverse className="py-2">
-          {skillsRowB.map((s) => (
-            <SkillCard key={s.name} {...s} />
-          ))}
-        </MarqueeRow>
-      </div>
-
-      <ul className="section-shell mt-8 grid gap-3 sm:grid-cols-2 md:mt-11 md:gap-4 lg:grid-cols-3">
-        {skillGroups.map((g) => (
-          <li key={g.title} className="settle rounded-2xl border border-white/10 bg-surface p-5 text-slate-200 md:p-6">
-            <h3 className="flex items-center gap-3 font-bold text-white">
-              <span className="grid size-8 place-items-center rounded-lg bg-violet/15 text-violet-300">
-                <Icon name={g.icon} className="size-4" />
-              </span>
-              {g.title}
-            </h3>
-            <ul className="mt-4 flex flex-wrap gap-1.5">
-              {g.items.map((item) => (
-                <li key={item} className="rounded-md bg-white/5 px-2 py-1 font-mono text-xs text-slate-200">
-                  {item}
-                </li>
-              ))}
-            </ul>
+    <section id="skills" className="section-shell section-space">
+      <SectionHeader
+        eyebrow="Skills"
+        title="How I work"
+        subtitle="I prototype in Figma. Knowing how interfaces connect to code and databases helps me keep my designs buildable."
+      />
+      <ul className="mt-9 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-y-9">
+        {skillGroups.map((group) => (
+          <li key={group.title}>
+            <h3 className="eyebrow text-violet-deep">{group.title}</h3>
+            <p className="mt-2 leading-relaxed text-pretty">{group.items.join(" · ")}</p>
           </li>
         ))}
       </ul>
+
+      <div className="mt-10 border-t border-plum/20 pt-7">
+        <h3 className="eyebrow text-violet-deep">Tools &amp; technologies</h3>
+        <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 lg:grid-cols-8">
+          {tools.map((tool) => (
+            <li key={tool.name} className="flex items-center gap-2 text-[0.8125rem] leading-tight font-semibold text-ink lg:flex-col lg:text-center">
+              {"slug" in tool ? (
+                <Image src={`/logos/${tool.slug}.svg`} alt="" width={24} height={24} className="size-6 shrink-0" />
+              ) : (
+                <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded bg-plum text-xs font-bold text-white">
+                  {tool.abbr}
+                </span>
+              )}
+              {tool.name}
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -1,30 +1,20 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "motion/react";
+import { useInView, useReducedMotion } from "motion/react";
 import { ArrowRight, Download, MousePointer2 } from "lucide-react";
-import { marqueeTopics, profile } from "@/data/portfolio";
-import { MarqueeRow } from "@/components/ui/MarqueeRow";
+import { profile } from "@/data/portfolio";
 import styles from "./HeroSection.module.css";
 
 // WebGL dimuat hanya di client & setelah konten utama, agar tidak memblokir first paint.
-const Lanyard3D = dynamic(() => import("@/components/ui/Lanyard3D"), { ssr: false });
+const Lanyard3D = dynamic(() => import("@/components/ui/Lanyard3D"), {
+  ssr: false,
+  loading: StaticBadge,
+});
 
-// Tetap tampilkan identitas saat perangkat tidak mendukung WebGL.
-function Badge() {
-  const fallback = useRef<HTMLDivElement>(null);
-  const visible = useInView(fallback, { once: true });
-  const [supported, setSupported] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (!visible) return;
-    const context = document.createElement("canvas").getContext("webgl2");
-    setSupported(!!context);
-    context?.getExtension("WEBGL_lose_context")?.loseContext();
-  }, [visible]);
-
-  if (supported) return <Lanyard3D className={styles.lanyard} />;
+function StaticBadge() {
   return (
-    <div ref={fallback} data-pending={supported === null} className={styles.fallback}>
+    <div className={styles.fallback}>
       <span className="text-sm">{profile.universityShort}</span>
       <strong className="text-4xl tracking-tighter">{profile.initials}</strong>
       <span className="font-mono text-[0.6rem]">{profile.cardLabel}</span>
@@ -32,15 +22,42 @@ function Badge() {
   );
 }
 
-function Ticker() {
+function Badge() {
+  const anchor = useRef<HTMLDivElement>(null);
+  const visible = useInView(anchor);
+  const reduced = useReducedMotion();
+  const [supported, setSupported] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!visible || reduced || supported !== null) return;
+    const checkWebGL = () => {
+      const context = document.createElement("canvas").getContext("webgl2");
+      setSupported(!!context);
+      context?.getExtension("WEBGL_lose_context")?.loseContext();
+    };
+    // Browser kadang sudah idle saat animasi teks masih berjalan di compositor.
+    // Tunggu animasi hero selesai supaya unduhan WebGL tidak bersaing dengan teks.
+    const entrance = anchor.current?.closest("section")?.getAnimations({ subtree: true }) ?? [];
+    let cancelled = false;
+    let idle: number | undefined;
+    Promise.allSettled(entrance.map((animation) => animation.finished)).then(() => {
+      if (cancelled) return;
+      if (typeof window.requestIdleCallback === "function") {
+        idle = window.requestIdleCallback(checkWebGL, { timeout: 2000 });
+      } else {
+        checkWebGL();
+      }
+    });
+    return () => {
+      cancelled = true;
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+    };
+  }, [visible, reduced, supported]);
+
   return (
-    <MarqueeRow duration={40} className="relative border-y border-plum/10 bg-white/25 py-3.5">
-      {marqueeTopics.map((t) => (
-        <span key={t} className="eyebrow flex items-center gap-6 px-6 text-[0.7rem] text-plum/85">
-          {t} <span className="h-1 w-1 rounded-full bg-violet/50" />
-        </span>
-      ))}
-    </MarqueeRow>
+    <div ref={anchor} className={styles.badge}>
+      {supported && !reduced ? <Lanyard3D className={styles.lanyard} /> : <StaticBadge />}
+    </div>
   );
 }
 
@@ -66,11 +83,6 @@ export function HeroSection() {
 
         <div className={styles.copy}>
           <div className={styles.meta}>
-            {profile.available && (
-              <span className="inline-flex items-center gap-2 rounded-full bg-plum px-3 py-1.5 text-[0.72rem] font-semibold text-white">
-                <span className="size-1.5 rounded-full bg-emerald" /> {profile.availabilityText}
-              </span>
-            )}
             <p className="eyebrow text-[0.71rem] text-violet-deep">
               {profile.role} · {profile.universityShort}
             </p>
@@ -122,8 +134,6 @@ export function HeroSection() {
           </div>
         </div>
       </div>
-
-      <Ticker />
     </section>
   );
 }

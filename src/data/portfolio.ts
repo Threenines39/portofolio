@@ -19,7 +19,7 @@ export const profile = {
   name: "Threenines Laurenz Lubis",
   firstName: "Threenines",
   initials: "INES", // teks tali lanyard
-  navCta: "Hire Me", // teks tombol kanan navbar
+  navCta: "Contact", // teks tombol kanan navbar
   role: "UI/UX Designer",
   university: "Institut Teknologi Del",
   universityShort: "IT Del",
@@ -31,7 +31,7 @@ export const profile = {
   available: true,
   availabilityText: "Open to UI/UX design internships",
   intro:
-    "I turn requirements into user flows, wireframes, prototypes and interfaces that are easy to use — then test them to make sure they work. Diploma 3 Information Technology student at Institut Teknologi Del.",
+    "I design and test web and mobile interfaces. I’ve worked on a site for ordering Batak Toba ceremony packages and an app for readers and writers.",
   rolePills: ["User Flow Design", "Wireframing & Prototyping", "Interface Design"],
   tagline: "Clear flows and interfaces — designed, then tested.",
   socials: {
@@ -42,33 +42,14 @@ export const profile = {
 };
 
 export const navLinks = [
-  { label: "About", href: "#about", icon: "user" },
-  { label: "Highlights", href: "#tour", icon: "box" },
-  { label: "Skills", href: "#skills", icon: "sparkles" },
-  { label: "Projects", href: "#projects", icon: "folder" },
-  { label: "Experience", href: "#experience", icon: "briefcase" },
-  { label: "Contact", href: "#contact", icon: "mail" },
+  { label: "About", href: "#about" },
+  { label: "Highlights", href: "#tour" },
+  { label: "Skills", href: "#skills" },
+  { label: "Projects", href: "#projects" },
+  { label: "Experience", href: "#experience" },
 ] as const;
 
-export const marqueeTopics = [
-  "UI/UX Design",
-  "User Flow Design",
-  "Wireframing",
-  "Prototyping",
-  "Interface Design",
-  "Figma",
-  "Requirement Analysis",
-  "Test Scenario Design",
-];
-
-export const bentoStats = [
-  { value: "UI/UX Design", label: "Core Skill", sub: "User flows · Wireframes · Prototypes", icon: "brain" },
-  { value: "5", label: "UI/UX Projects", sub: "Web & mobile interfaces", icon: "folder" },
-  { value: "Figma", label: "Main Tool", sub: "Wireframing · Prototyping · UI", icon: "sparkles" },
-  { value: "Software Testing", label: "Supporting Skill", sub: "Test scenarios · Katalon Studio", icon: "message" },
-  { value: "3.15", suffix: " / 4.00", label: "Overall GPA", sub: "D3 Information Technology · IT Del", icon: "graduation" },
-  { value: "2", label: "Certifications", sub: "AWS · Oracle", icon: "award" },
-];
+export const gpa = "3.15";
 
 export const bio = [
   {
@@ -95,13 +76,14 @@ export const milestones = [
   {
     title: "Diploma 3 Information Technology",
     year: "2024 – 2027",
-    desc: "Institut Teknologi Del · overall GPA 3.15 / 4.00 (expected Sep 2027).",
+    desc: "Institut Teknologi Del · expected September 2027.",
     icon: 4,
     image: undefined as string | undefined,
   },
   {
     title: "Oracle AI Database Certified Foundations Associate",
     year: "2026",
+    issuer: "Oracle",
     desc: "Oracle University · valid Sep 2026 – Sep 2028.",
     icon: 1,
     image: undefined as string | undefined,
@@ -109,6 +91,7 @@ export const milestones = [
   {
     title: "AWS Certified Cloud Practitioner",
     year: "2026",
+    issuer: "AWS",
     desc: "Amazon Web Services · valid Nov 2026 – Nov 2029.",
     icon: 0,
     image: undefined as string | undefined,
@@ -122,22 +105,19 @@ export const milestones = [
   },
 ];
 
-/** Logo diambil dari simpleicons CDN berdasarkan `slug`.
- * Kosongkan slug untuk ikon teks; `abbr` mengatur teksnya (default: huruf pertama). */
-export type Skill = { name: string; slug: string; abbr?: string };
+/** SVG Simple Icons disimpan di /public/logos. Gunakan abbr untuk logo teks. */
+type Skill = { name: string } & ({ slug: string } | { abbr: string });
 
-export const skillsRowA: Skill[] = [
+export const tools: Skill[] = [
   { name: "Figma", slug: "figma" },
-  { name: "Canva", slug: "", abbr: "Ca" },
-  { name: "Adobe Photoshop", slug: "", abbr: "Ps" },
-  { name: "Katalon Studio", slug: "", abbr: "K" },
+  { name: "Canva", abbr: "Ca" },
+  { name: "Adobe Photoshop", abbr: "Ps" },
+  { name: "Katalon Studio", abbr: "K" },
   { name: "Trello", slug: "trello" },
   { name: "ClickUp", slug: "clickup" },
   { name: "Git", slug: "git" },
   { name: "GitHub", slug: "github" },
-  { name: "VS Code", slug: "", abbr: "VS" },
-];
-export const skillsRowB: Skill[] = [
+  { name: "VS Code", abbr: "VS" },
   { name: "PHP", slug: "php" },
   { name: "Laravel", slug: "laravel" },
   { name: "Python", slug: "python" },
@@ -145,58 +125,64 @@ export const skillsRowB: Skill[] = [
   { name: "Flutter", slug: "flutter" },
   { name: "HTML", slug: "html5" },
   { name: "CSS", slug: "css" },
-  { name: "MySQL", slug: "mysql" },
-  { name: "PostgreSQL", slug: "postgresql" },
 ];
 
 /** Kelompok keahlian persis seperti bagian "Technical Skills" di CV. */
 export const skillGroups = [
-  { title: "UI/UX Design", icon: "brain", items: ["User Interface Design", "Wireframing", "Prototyping", "User Flow Design"] },
-  { title: "System Analysis", icon: "chart", items: ["Requirement Analysis", "System Flow Design", "Feature Structure Design", "System Documentation"] },
-  { title: "Software Testing", icon: "code", items: ["Manual Testing", "Functional Testing", "Test Scenario Design"] },
-  { title: "Database", icon: "database", items: ["MySQL", "PostgreSQL", "Database Design"] },
-  { title: "Additional Skills", icon: "users", items: ["Agile Development", "Problem Solving", "Team Collaboration", "Communication"] },
-  { title: "Languages", icon: "globe", items: ["Indonesian", "English"] },
+  { title: "UI/UX Design", items: ["User Interface Design", "Wireframing", "Prototyping", "User Flow Design"] },
+  { title: "System Analysis", items: ["Requirement Analysis", "System Flow Design", "Feature Structure Design", "System Documentation"] },
+  { title: "Software Testing", items: ["Manual Testing", "Functional Testing", "Test Scenario Design"] },
+  { title: "Database", items: ["MySQL", "PostgreSQL", "Database Design"] },
+  { title: "Additional Skills", items: ["Agile Development", "Problem Solving", "Team Collaboration", "Communication"] },
+  { title: "Languages", items: ["Indonesian", "English"] },
 ];
 
 export const projectCategories = ["All", "UI/UX Design", "System Analysis", "Software Testing"] as const;
 export type ProjectCategory = Exclude<(typeof projectCategories)[number], "All">;
+
+export type CaseStudy = {
+  problem: string;
+  process: string[];
+  decisions: { title: string; before?: string; after?: string; note: string }[];
+  outcome: string;
+};
 
 export type Project = {
   id: string;
   title: string;
   categories: ProjectCategory[];
   period: string;
-  stack: string[];
+  role?: string;
+  team?: string;
+  duration?: string;
+  tools?: string[];
+  caseStudy?: CaseStudy;
+  /** Ringkasan tahapan dari kontribusi asli, hanya bila screenshot belum ada. */
+  stages?: [string, string, string];
   /** Screenshot/mockup di /public/projects. Dipakai sebagai thumbnail & pratinjau besar. */
   preview?: { src: string; caption: string; width: number; height: number };
-  kpis: { value: string; label: string; desc: string }[];
   overview: string;
   contributions: string[];
   skills: string[];
   github?: string;
 };
 
-// Urutan: proyek UI/UX lebih dulu (terbaru di atas), lalu proyek lainnya.
+// TODO(Ines): lengkapi caseStudy TobaUlaon, Pardede, dan Readify dengan masalah,
+// proses, keputusan sebelum/sesudah, dan hasil uji yang sudah dikonfirmasi.
+// Tambahkan preview asli Pardede dan Rumah Kreatif Toba saat tersedia.
 export const projects: Project[] = [
   {
     id: "tobaulaon",
     title: "TobaUlaon — Batak Toba Cultural Product & Service Website",
     categories: ["UI/UX Design", "Software Testing"],
     period: "Sep – Dec 2026",
-    stack: ["Web", "UI Design", "System Testing"],
+    role: "UI design & system testing",
     preview: {
       src: "/projects/tobaulaon.webp",
       caption: "TobaUlaon homepage — ready-made and custom packages for Batak Toba ceremonies, confirmed via WhatsApp.",
       width: 1572,
       height: 733,
     },
-    kpis: [
-      { value: "Web", label: "Platform", desc: "Product & service website" },
-      { value: "UI Design", label: "Design", desc: "Discover & order flow" },
-      { value: "Testing", label: "Quality", desc: "System functionality" },
-      { value: "Iteration", label: "Improvement", desc: "From tests & user feedback" },
-    ],
     overview:
       "A website for discovering and ordering traditional Batak Toba products and services.",
     contributions: [
@@ -211,13 +197,9 @@ export const projects: Project[] = [
     title: "Pardede Catering Ordering Application — Web & Mobile",
     categories: ["UI/UX Design", "Software Testing"],
     period: "Jan – Jun 2026",
-    stack: ["Web", "Mobile", "Katalon Studio"],
-    kpis: [
-      { value: "Web + Mobile", label: "Platform", desc: "Catering ordering" },
-      { value: "User Flows", label: "Analysis", desc: "Ordering process" },
-      { value: "UI Design", label: "Design", desc: "Web & mobile screens" },
-      { value: "Katalon", label: "Testing", desc: "Test scenarios" },
-    ],
+    role: "UI/UX design & testing",
+    tools: ["Katalon Studio"],
+    stages: ["User flows", "Web & mobile UI", "Testing"],
     overview: "A web and mobile application for ordering catering, from browsing the menu to placing an order.",
     contributions: [
       "Designed application workflows and user flows to define the ordering process and system interactions.",
@@ -231,19 +213,13 @@ export const projects: Project[] = [
     title: "Readify — Digital Reading Mobile Application",
     categories: ["UI/UX Design", "System Analysis"],
     period: "Nov – Dec 2025",
-    stack: ["Mobile", "Database Design", "UI Design"],
+    role: "UI & database design",
     preview: {
       src: "/projects/readify.webp",
       caption: "Readify mobile UI — login, register, home, categories, writing a new story, rating, reading and profile screens.",
       width: 1465,
       height: 1074,
     },
-    kpis: [
-      { value: "Mobile", label: "Platform", desc: "Digital reading app" },
-      { value: "System Flow", label: "Concept", desc: "Main feature structure" },
-      { value: "ERD", label: "Database", desc: "Entities & relationships" },
-      { value: "UI Design", label: "Design", desc: "Reading experience" },
-    ],
     overview: "A mobile application for digital reading, designed from concept and system flow to the final screens.",
     contributions: [
       "Developed the application concept, system flow, and structure of its main features.",
@@ -257,13 +233,8 @@ export const projects: Project[] = [
     title: "Rumah Kreatif Toba Information System — UI/UX Design",
     categories: ["UI/UX Design"],
     period: "Sep – Dec 2025",
-    stack: ["Web", "Wireframes", "Prototype"],
-    kpis: [
-      { value: "Web", label: "Platform", desc: "Information system" },
-      { value: "UI Concept", label: "Design", desc: "Layout & feature structure" },
-      { value: "Wireframes", label: "Low-fidelity", desc: "Page structure" },
-      { value: "Prototype", label: "Interaction", desc: "User flows" },
-    ],
+    role: "UI/UX design",
+    stages: ["Site structure", "Wireframes", "Prototype"],
     overview: "The UI/UX design of an information system website for Rumah Kreatif Toba.",
     contributions: [
       "Designed the website UI concept and organized its layout and feature structure.",
@@ -276,19 +247,13 @@ export const projects: Project[] = [
     title: "D3 Information Technology Study Program Website",
     categories: ["System Analysis", "UI/UX Design"],
     period: "Jan – Jun 2025",
-    stack: ["Web", "CRUD", "Database Design"],
+    role: "UI design & system analysis",
     preview: {
       src: "/projects/d3-it-website.webp",
       caption: "Homepage of the D3 Information Technology study program website.",
       width: 1260,
       height: 590,
     },
-    kpis: [
-      { value: "Web", label: "Platform", desc: "Study program website" },
-      { value: "Workflows", label: "Analysis", desc: "Structure & functionality" },
-      { value: "CRUD", label: "Database", desc: "Manage website content" },
-      { value: "UI Design", label: "Design", desc: "Clear, organized layout" },
-    ],
     overview: "A website that presents information about the D3 Information Technology study program at IT Del.",
     contributions: [
       "Analyzed system requirements and designed workflows to define the website structure and functionality.",
@@ -302,13 +267,6 @@ export const projects: Project[] = [
     title: "Warehouse Inventory Management Application",
     categories: ["System Analysis"],
     period: "Nov – Dec 2025",
-    stack: ["OOP", "Class Design"],
-    kpis: [
-      { value: "OOP Course", label: "Context", desc: "Course project" },
-      { value: "Requirements", label: "Analysis", desc: "Key inventory features" },
-      { value: "Classes", label: "Structure", desc: "Attributes & methods" },
-      { value: "Relations", label: "Modelling", desc: "Object relationships" },
-    ],
     overview: "An application for managing warehouse inventory, designed around object-oriented principles.",
     contributions: [
       "Analyzed system requirements and identified key features for warehouse inventory management.",
@@ -373,38 +331,7 @@ export const experiences: Experience[] = [
 ];
 
 export const contacts = [
-  {
-    type: "LinkedIn",
-    handle: "threenines-lubis",
-    desc: "Connect professionally — projects, collaborations, internship inquiries, or just to say hello.",
-    cta: "View Profile",
-    href: profile.socials.linkedin,
-    icon: "linkedin",
-  },
-  {
-    type: "GitHub",
-    handle: "Threenines39",
-    desc: "Repositories and code from my academic and personal projects.",
-    cta: "View GitHub",
-    href: profile.socials.github,
-    icon: "github",
-  },
-  {
-    type: "Instagram",
-    handle: "@threenines39",
-    desc: "A more personal window — day-to-day life, learning, and the things I find worth sharing.",
-    cta: "Follow",
-    href: profile.socials.instagram,
-    icon: "instagram",
-  },
-  {
-    type: "Email",
-    handle: "threenineslaurenzlubis",
-    desc: "For internship discussions, project collaborations, or anything that needs more than a DM.",
-    cta: "Send Email",
-    href: `mailto:${profile.email}`,
-    icon: "mail",
-  },
-];
-
-export const builtWith = ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "React Bits", "Vercel"];
+  { type: "LinkedIn", handle: "threenines-lubis", href: profile.socials.linkedin },
+  { type: "GitHub", handle: "Threenines39", href: profile.socials.github },
+  { type: "Instagram", handle: "@threenines39", href: profile.socials.instagram },
+] as const;

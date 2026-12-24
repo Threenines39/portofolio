@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navLinks, profile } from "@/data/portfolio";
-import { Icon } from "@/components/ui/Icon";
 
 /** Navbar kapsul mengambang: sembunyi saat scroll turun, muncul lagi saat scroll naik. */
 export function FloatingNavbar() {
@@ -17,7 +16,7 @@ export function FloatingNavbar() {
 
   // Scroll-spy: tandai section yang sedang melewati garis tengah layar.
   useEffect(() => {
-    const sections = ["#top", ...navLinks.map((l) => l.href)]
+    const sections = ["#top", ...navLinks.map((l) => l.href), "#contact"]
       .map((id) => document.querySelector<HTMLElement>(id))
       .filter((el): el is HTMLElement => el !== null);
     const observer = new IntersectionObserver(
@@ -66,9 +65,8 @@ export function FloatingNavbar() {
               <a
                 href={l.href}
                 aria-current={active === l.href ? "location" : undefined}
-                className="group flex min-h-10 items-center gap-2 rounded-full px-2 text-[0.8rem] font-medium text-slate-200 transition-colors duration-200 hover:bg-white/10 hover:text-white aria-[current]:bg-violet/35 aria-[current]:text-white lg:px-3.5 lg:text-sm"
+                className="flex min-h-10 items-center rounded-full px-2 text-[0.8rem] font-medium text-slate-200 transition-colors duration-200 hover:bg-white/10 hover:text-white aria-[current]:bg-violet/35 aria-[current]:text-white lg:px-3.5 lg:text-sm"
               >
-                <Icon name={l.icon} className="hidden size-4 text-violet-300 transition-transform group-hover:-translate-y-0.5 motion-reduce:transform-none lg:block" />
                 {l.label}
               </a>
             </li>
@@ -98,6 +96,7 @@ export function FloatingNavbar() {
           )}
           <a
             href="#contact"
+            aria-current={active === "#contact" ? "location" : undefined}
             onClick={() => setOpen(false)}
             className="flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[0.82rem] font-extrabold text-plum transition-colors duration-200 hover:bg-violet-deep hover:text-white"
           >
@@ -124,7 +123,7 @@ export function FloatingNavbar() {
                   aria-current={active === l.href ? "location" : undefined}
                   className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-slate-200 hover:bg-white/10 aria-[current]:bg-white/10 aria-[current]:text-white"
                 >
-                  <Icon name={l.icon} className="h-4 w-4" /> {l.label}
+                  {l.label}
                 </a>
               </li>
             ))}

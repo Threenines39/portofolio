@@ -1,237 +1,136 @@
-/* Lintasan scroll: tinggi section menentukan seberapa jauh pengguna menggulir per kartu. */
+/* Lintasan ekstra menentukan jarak scroll per kartu. */
 .track {
-  --stage-height: max(100svh, 32.5rem);
+  --stage-height: max(100svh, 20rem);
   position: relative;
-  /* ±40% tinggi layar per kartu: 5 kartu ≈ 2 layar scroll. */
-  height: calc(var(--stage-height) + var(--count) * 40svh);
+  height: calc(var(--stage-height) + var(--count) * 30svh);
 }
 
-/* Panggung menempel di layar selama pengguna menggulir sepanjang lintasan. */
 .stage {
-  --ink: #1c0a38;
-  --card-width: clamp(12rem, 38svh, 23rem);
-  --clearance: 0px;
+  --card-width: clamp(16rem, 52svh, 30rem);
+  --gutter: clamp(1rem, 4svh, 3rem);
   position: sticky;
   top: 0;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
   height: var(--stage-height);
-  padding-block: clamp(1.25rem, 5svh, 4rem);
+  padding-block: var(--gutter);
   overflow: hidden;
-  color: var(--ink);
-  background:
-    linear-gradient(to bottom, var(--color-canvas) 0%, transparent 15%, transparent 85%, var(--color-canvas-2)),
-    radial-gradient(ellipse at 22% 10%, #fff5fb66, transparent 51%),
-    radial-gradient(ellipse at 83% 72%, #c9bcf262, transparent 47%),
-    radial-gradient(ellipse at center, #f3effa 4%, #e5ddf2 48%, #d7cde8 78%, #cbbde3);
+  color: var(--color-ink);
+  background: linear-gradient(transparent, #f5f0fb99 45%, transparent);
 }
 
-/* Navbar hanya muncul ketika pengguna menggulir ke atas. */
-:global([data-navbar-visible="true"] + main) .stage {
-  --clearance: max(0px, 5rem - clamp(1.25rem, 5svh, 4rem));
-}
-
-@media (min-width: 48rem) {
-  :global([data-navbar-visible="true"] + main) .stage {
-    --clearance: max(0px, 5.625rem - clamp(1.25rem, 5svh, 4rem));
-  }
-}
-
-.particles,
-.scene {
-  position: absolute;
-  inset: 0;
-}
-
-.particles {
-  pointer-events: none;
-  background: radial-gradient(#69439017 0.75px, transparent 1px) center / 28px 28px;
-  mask-image: radial-gradient(ellipse, #0005, black 68%);
-}
-
-.particles span {
-  position: absolute;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  opacity: 0.75;
-  animation: drift ease-in-out infinite alternate paused;
-}
-
-.particles[data-moving="true"] span {
-  animation-play-state: running;
-}
-
-@keyframes drift {
-  from { transform: translate3d(-6px, 10px, 0); }
-  to { transform: translate3d(9px, -16px, 0); }
-}
-
-.heading,
-.dock {
+.heading, .dock {
   position: relative;
   z-index: 1;
-  max-width: calc(100% - 1.5rem);
-  border: 1px solid #ffffffb3;
-  border-radius: 999px;
-  box-shadow: 0 12px 32px #4525611a, 0 2px 6px #45256108;
-  text-align: center;
+  flex: none;
 }
 
 .heading {
-  padding: clamp(0.4rem, 1.3svh, 1rem) clamp(1rem, 3.3svh, 2.25rem);
-  background: #ffffff96;
-  backdrop-filter: blur(6px);
-  transform: translateY(var(--clearance));
-  transition: transform 350ms ease;
+  transition: margin-top 300ms var(--ease-out-quart);
 }
 
-.heading p {
-  color: var(--color-violet-deep);
-  margin-bottom: 0.23em;
-  font: 700 clamp(0.55rem, 1.44svh, 0.78rem)/1.25 var(--font-mono);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.heading h2 {
-  font-size: min(6vw, clamp(1.375rem, 4.6svh, 2.625rem));
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+:global([data-navbar-visible="true"] + main) .heading {
+  margin-top: max(0px, 5.5rem - var(--gutter));
 }
 
 .scene {
-  /* Teruskan klik ke kartu di belakang bidang Z = 0. */
+  position: relative;
+  width: 100%;
+  flex: 1;
   pointer-events: none;
   transform-style: preserve-3d;
-  transform: translateY(calc(0.55 * var(--clearance)));
-  transition: transform 350ms ease;
 }
 
 .card {
   position: absolute;
-  inset: 0 0 4%;
+  inset: 0;
   margin: auto;
-  width: min(68vw, var(--card-width));
+  width: min(84vw, var(--card-width));
   height: fit-content;
   container-type: inline-size;
 }
 
-.card:first-child {
-  width: min(76vw, var(--card-width));
-}
 
-.card:not([inert]) {
-  pointer-events: auto;
-}
+.card:not([inert]) { pointer-events: auto; }
 
 .frame {
   position: relative;
-  padding: 5.2cqw 5.2cqw 6.8cqw;
-  border-radius: 6cqw;
-  background: #fff;
-  box-shadow: 0 20px 50px rgba(45, 20, 90, 0.12);
-  color: #1c1429;
+  padding: 4cqw 4cqw 5cqw;
+  border: 1px solid #3b07641a;
+  border-radius: 4cqw;
+  background: white;
+  box-shadow: 0 20px 50px #2d145a1c;
 }
 
 .photo {
   position: relative;
-  aspect-ratio: 1;
+  height: min(87cqw, 37svh);
   overflow: hidden;
-  border-radius: 4cqw;
-  background: #ececef;
+  border-radius: 2.5cqw;
+  background: #e9e9ed;
 }
 
+/* Sertifikat dapat memakai seluruh bidang gambar. Ilustrasi sprite tetap persegi. */
 .illustration {
   display: block;
   height: 100%;
+  aspect-ratio: 1;
+  margin-inline: auto;
   background: url("/milestone-illustrations.webp") 0 0 / 300% 200% no-repeat;
 }
 
 .year {
-  position: absolute;
-  top: 3.2cqw;
-  right: 3.2cqw;
-  padding: 0.36em 0.9em;
-  border-radius: 999px;
-  background: #7c00ff;
-  color: white;
-  font-size: max(0.625rem, 3.65cqw);
-  font-weight: 800;
-  line-height: 1.2;
-  box-shadow: 0 3px 9px #7c00ff2b;
+  display: block;
+  margin-top: 4cqw;
+  color: var(--color-violet-deep);
+  font: 700 clamp(0.7rem, 3.3cqw, 0.875rem)/1.25 var(--font-mono);
 }
 
 .frame h3 {
-  margin-top: 4.2cqw;
-  font-size: max(0.85rem, 5.1cqw);
+  margin-top: 1.6cqw;
+  font-size: clamp(0.95rem, 5.3cqw, 1.5rem);
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 .frame p {
   margin-top: 1.8cqw;
-  font-size: max(0.72rem, 4.1cqw);
+  font-size: clamp(0.8125rem, 4cqw, 1rem);
   line-height: 1.45;
-  color: #5f6368;
+  color: var(--color-body);
 }
 
 .frame button {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  cursor: pointer;
 }
 
 .stage button:focus-visible {
-  outline: 3px solid #7c00ff;
+  outline: 3px solid var(--color-violet-deep);
   outline-offset: 3px;
 }
 
-.dock {
-  --control: clamp(2.25rem, 4.9svh, 2.875rem);
-  display: grid;
-  grid-template-columns: var(--control) minmax(0, 1fr) var(--control);
-  align-items: center;
-  gap: clamp(0.375rem, 1.2svh, 1rem);
-  width: clamp(26rem, 64svh, 39rem);
-  padding: clamp(0.5rem, 1.55svh, 0.9rem) clamp(0.625rem, 2.4svh, 1.625rem);
-  background: rgb(255 255 255 / 95%);
-}
-
-.dock p {
-  display: grid;
-  place-content: center;
-  gap: 0.2em;
-  min-height: 2lh;
-  font-size: clamp(0.75rem, 1.58svh, 0.95rem);
-  font-weight: 800;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-.dock .counter {
+.dock, .counter {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.7rem;
-  font: 700 max(0.675rem, 0.8em)/1.3 var(--font-mono);
-  letter-spacing: 0.12em;
-  color: #6b5a88;
+  gap: 1rem;
+}
+
+.counter {
+  font: 700 0.8125rem/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--color-plum);
 }
 
 .progress {
-  display: block;
-  width: 4.25rem;
+  width: clamp(3rem, 17vw, 8rem);
   height: 3px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: #e5dceb;
+  background: #3b076428;
 }
 
 .progress span {
@@ -239,106 +138,57 @@
   height: 100%;
   background: var(--color-violet);
   transform-origin: left;
-  transition: transform 320ms var(--ease-out-quart);
+  transition: transform 250ms var(--ease-out-quart);
 }
 
 .dock button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--control);
-  border-radius: 999px;
-  background: #f4edff;
-  cursor: pointer;
-  transition: background-color 180ms, transform 180ms, opacity 180ms;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  color: var(--color-plum);
+  transition: background-color 180ms, color 180ms;
 }
 
-.dock button:disabled {
+.dock button[aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
 }
 
-.dock svg {
-  width: 50%;
-  height: 50%;
-}
+.dock svg { width: 50%; height: 50%; }
 
 @media (hover: hover) {
-  .dock button:not(:disabled):hover { transform: scale(1.05); background: #e9dcff; }
+  .dock button[aria-disabled="false"]:hover { background: var(--color-plum); color: white; }
 }
 
-.dock button:not(:disabled):active { transform: scale(0.95); }
-
-@media (min-width: 32.01rem) and (max-height: 39rem) {
-  .frame h3 { font-size: 0.75rem; }
-  .frame p { font-size: 0.66rem; }
-  .dock {
-    --control: 1.875rem;
-    width: 22rem;
-    padding: 0.36rem 0.75rem;
-  }
-  .dock p { font-size: 0.66rem; }
+@media (max-height: 41rem) {
+  .stage { --gutter: 0.75rem; }
+  .photo { height: min(85cqw, 30svh); }
+  .frame h3 { font-size: 0.95rem; }
+  .frame p { font-size: 0.8125rem; }
 }
 
-@media (max-width: 38rem) {
-  .particles span:nth-child(even) { display: none; }
-  .heading { padding: min(1.5svh, 0.8rem) 1.1rem; }
-  .heading p { font-size: 0.6rem; }
-  .dock {
-    --control: 2.5rem;
-    gap: 0.25rem;
-    padding: 0.5rem;
-  }
-  .dock p {
-    min-height: 3lh;
-    font-size: 0.7rem;
-  }
-}
-
-@media (max-width: 24rem) {
-  .dock {
-    --control: 2.5rem;
-    gap: 0.125rem;
-    padding: 0.45rem 0.35rem;
-  }
-}
-
-@media (max-height: 32.5rem) and (min-width: 33rem) {
-  .track { --stage-height: max(100svh, 20rem); }
-  .stage { --card-width: min(48vw, 21rem); padding-block: 0.5rem; }
-  :global([data-navbar-visible="true"] + main) .stage { --clearance: 4.875rem; }
-  .scene { transform: translateY(calc(0.45 * var(--clearance))); }
-  .heading { padding-block: 0.4rem; }
-  .heading p { font-size: 0.54rem; }
-  .heading h2 { font-size: 1rem; }
-  .frame {
-    display: grid;
-    grid-template-columns: 37% 1fr;
-    gap: 0.25rem 0.65rem;
-    padding: 0.7rem;
-  }
-  .photo { grid-row: span 2; align-self: center; }
-  .year { font-size: 0.5rem; }
-  .frame h3 { align-self: end; margin: 0; }
-  .frame p { margin: 0; }
-}
-
-@media (max-height: 22rem) and (min-width: 33rem) {
-  .heading { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.37rem; }
-  .heading p { margin-bottom: 0; }
-  .scene { inset-block-end: 3%; }
-  .dock { padding-block: 0.2rem; }
-}
-
-@media (scripting: none) {
+/* Gunakan daftar biasa di layar pendek atau tanpa JavaScript. */
+@media (max-height: 32.5rem), (scripting: none) {
   .track, .stage { height: auto; }
-  .scene { position: static; display: grid; gap: 2rem; padding-block: 3rem; transform: none; }
-  .card { position: static; transform: none !important; opacity: 1 !important; }
+  .stage { position: relative; padding-block: 3rem; }
+  :global([data-navbar-visible="true"] + main) .heading { margin-top: 0; }
+  .scene {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.5rem;
+    max-width: 72rem;
+    padding: 2rem 1.5rem 0;
+  }
+  .scene .card {
+    position: static;
+    width: min(100%, 22rem);
+    margin-block: 0;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .photo { height: min(70cqw, 14rem); }
   .dock, .frame button { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .particles span { animation: none; }
-  .heading, .scene, .dock button { transition: none; }
-  .dock button:is(:hover, :active) { transform: none; }
 }

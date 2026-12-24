@@ -21,18 +21,6 @@
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-
-  --animate-marquee: marquee var(--marquee-duration, 30s) linear infinite;
-  --animate-marquee-reverse: marquee-reverse var(--marquee-duration, 30s) linear infinite;
-
-  @keyframes marquee {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(-50%, 0, 0); }
-  }
-  @keyframes marquee-reverse {
-    from { transform: translate3d(-50%, 0, 0); }
-    to { transform: translate3d(0, 0, 0); }
-  }
 }
 
 html {
@@ -119,13 +107,6 @@ button:enabled { cursor: pointer; }
 .gradient-signature {
   background: linear-gradient(90deg, var(--color-violet) 0%, var(--color-violet) 35%, transparent 100%);
 }
-.mask-fade-x {
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-}
-.pause-on-hover:is(:hover, [data-moving="false"]) :is(.animate-marquee, .animate-marquee-reverse) {
-  animation-play-state: paused;
-}
 
 /* Setiap efek hanya menempati bagian awal lintasan. Tanpa scroll timeline,
    semua konten tetap terlihat pada posisi akhirnya. */
@@ -138,8 +119,12 @@ button:enabled { cursor: pointer; }
   to { transform: scaleX(1); }
 }
 @keyframes settle {
-  from { opacity: 0.35; translate: 0 1.25rem; }
+  from { opacity: 0.85; translate: 0 1.25rem; }
   to { opacity: 1; translate: 0 0; }
+}
+@keyframes draw-timeline {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }
 @keyframes preview-in {
   from { clip-path: inset(0 0 18% round 0.75rem); scale: 1.035; }
@@ -147,7 +132,7 @@ button:enabled { cursor: pointer; }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .section-title, .gradient-signature, .settle, .preview-in {
+    .section-title, .gradient-signature, .settle, .preview-in, .timeline-line {
       animation: var(--reveal, settle) auto var(--ease-out-quart) both;
       animation-timeline: view();
       animation-range: entry 0% cover 18%;
@@ -155,7 +140,8 @@ button:enabled { cursor: pointer; }
     .section-title { --reveal: title-in; }
     .gradient-signature { --reveal: line-in; transform-origin: left; }
     .preview-in { --reveal: preview-in; animation-range-end: cover 28%; }
-    .settle:focus-within { animation: none; }
+    .timeline-line { --reveal: draw-timeline; transform-origin: top; animation-range-end: cover 85%; }
+    .settle:focus-within, .preview-in:focus-visible { animation: none; }
   }
 }
 
@@ -165,13 +151,8 @@ button:enabled { cursor: pointer; }
     animation: none !important;
     transition: none !important;
   }
-  .pause-on-hover { mask-image: none; }
-  .pause-on-hover > div { width: auto; }
-  .pause-on-hover > div > div:first-child {
-    flex-shrink: 1;
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 0.75rem;
-  }
-  .pause-on-hover > div > [aria-hidden] { display: none; }
+}
+
+@media (scripting: none) {
+  .copy-email { display: none; }
 }

@@ -15,6 +15,9 @@ export function ProjectsSection() {
   const previousId = useRef<string | null>(null);
   const list = cat === "All" ? projects : projects.filter((p) => p.categories.includes(cat));
 
+  const design = list.filter((p) => p.categories.includes("UI/UX Design"));
+  const other = list.filter((p) => !p.categories.includes("UI/UX Design"));
+
   // Saat beralih ke proyek di bawahnya, imbangi tinggi panel yang menyusut
   // agar judul pilihan tidak ikut terangkat keluar layar.
   useLayoutEffect(() => {
@@ -40,8 +43,8 @@ export function ProjectsSection() {
     <section id="projects" className="section-shell section-space border-t border-plum/15">
       <SectionHeader
         eyebrow="Projects"
-        title="My Academic Projects."
-        subtitle="Web and mobile interfaces from my studies — from user flows and wireframes to tested UI."
+        title="Web & mobile design"
+        subtitle="Projects from my studies at Institut Teknologi Del. Open a project to see what I worked on."
       />
 
       <div className="mt-7 flex flex-col gap-4 lg:mt-10 lg:flex-row lg:items-center lg:justify-between">
@@ -50,7 +53,12 @@ export function ProjectsSection() {
             <button
               key={c}
               aria-pressed={cat === c}
-              onClick={() => setCat(c)}
+              onClick={() => {
+                setCat(c);
+                if (c !== "All" && !projects.find((p) => p.id === openId)?.categories.includes(c)) {
+                  setOpenId(null);
+                }
+              }}
               className={`relative min-h-11 rounded-full px-2 py-2 text-xs font-bold transition-colors duration-200 sm:px-4 sm:text-[0.82rem] ${
                 cat === c ? "text-white" : "bg-white/55 text-plum ring-1 ring-plum/10 hover:bg-white"
               }`}
@@ -63,13 +71,13 @@ export function ProjectsSection() {
           ))}
         </div>
         <p role="status" className="font-mono text-xs text-body">
-          {list.length} {list.length === 1 ? "project" : "projects"} <span className="mx-2 text-body/30">|</span> UI/UX first
+          {list.length} {list.length === 1 ? "project" : "projects"}
         </p>
       </div>
 
       <div className="relative mt-6 space-y-5 [overflow-anchor:none] md:mt-8 md:space-y-7">
         <AnimatePresence initial={false} mode="popLayout">
-          {list.map((p) => (
+          {design.map((p) => (
             <motion.div
               key={p.id}
               layout={reduced ? false : "position"}
@@ -94,9 +102,20 @@ export function ProjectsSection() {
         )}
       </div>
 
-      <p className="mx-auto mt-8 max-w-md text-center text-sm leading-relaxed text-balance text-body">
-        All projects were completed as part of my studies at Institut Teknologi Del.
-      </p>
+      {other.length > 0 && (
+        <div className="mt-10">
+          <h3 className="eyebrow text-violet-deep">Other academic work</h3>
+          <ul className="mt-4 divide-y divide-plum/15 border-t border-plum/15">
+            {other.map((p) => (
+              <li key={p.id} className="grid items-baseline gap-2 pt-5 sm:grid-cols-[1fr_auto]">
+                <h4 className="text-lg font-bold tracking-tight text-ink">{p.title}</h4>
+                <span className="font-mono text-xs">{p.period}</span>
+                <p className="text-sm leading-relaxed sm:col-span-2">{p.overview}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

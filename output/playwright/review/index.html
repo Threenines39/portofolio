@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perbandingan portofolio Threenines Laurenz Lubis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f1fa;color:#260442;font:16px/1.6 system-ui,sans-serif}main{max-width:1440px;padding:clamp(16px,4vw,56px);margin:auto}h1,h2{letter-spacing:-.04em;line-height:1.15}h1{font-size:clamp(32px,5vw,62px);max-width:19em;margin:12px 0}h2{margin-top:36px}p,li{max-width:84ch}small,figcaption{font:600 12px/1.6 monospace;letter-spacing:.08em;text-transform:uppercase;color:#6222bd}fieldset,.pair{display:flex;gap:16px;flex-wrap:wrap}fieldset{padding:16px 0;border:0;align-items:end}select{font:inherit;color:inherit;margin-top:4px;display:block;padding:8px 20px 8px 10px;border-radius:6px;border:1px solid #927dab;background:white}figure{flex:1;min-width:min(100%,320px);margin:0}img{width:100%;height:auto;display:block;border:1px solid #d3c4e0;margin:8px 0;border-radius:8px}a{color:#4d168d}a:focus-visible,select:focus-visible{outline:3px solid #7c3aed;outline-offset:4px}.pair.phone{max-width:800px}table{width:100%;max-width:800px;border-collapse:collapse}td,th{padding:10px 4px;text-align:right;border-bottom:1px solid #d3c4e0}td:first-child,th:first-child{text-align:left}code{overflow-wrap:anywhere}ul{padding-left:22px}summary{cursor:pointer;font-weight:650}details{margin-top:24px}
+</style>
+<main>
+<small>Portofolio · Threenines Laurenz Lubis</small>
+<h1>Perbandingan tampilan</h1>
+<p>Pilih bagian dan ukuran layar. Buka gambar untuk melihatnya pada ukuran asli.</p>
+<fieldset>
+<label>Bagian<select id="section">
+<option value="projects">Projects</option><option value="top">Hero</option><option value="about">About</option><option value="tour">Milestones</option><option value="skills">Skills</option><option value="experience">Experience</option><option value="contact">Contact</option></select></label>
+<label>Layar<select id="size"><option value="1440">Desktop · 1440 × 900</option><option value="390">Ponsel · 390 × 844</option></select></label>
+</fieldset>
+<div class="pair">
+<figure><figcaption>Sebelum</figcaption><a href="before-1440-projects.jpg"><img src="before-1440-projects.jpg" alt="Projects sebelum perbaikan"></a></figure>
+<figure><figcaption>Sesudah</figcaption><a href="after-1440-projects.jpg"><img src="after-1440-projects.jpg" alt="Projects setelah perbaikan"></a></figure>
+</div>
+<p>Gambar awal berasal dari server pengembangan dan memuat indikator Next.js. Gambar akhir berasal dari build produksi. Masing-masing menunjukkan satu layar.</p>
+<h2>Hasil pengujian lokal</h2>
+<table>
+<thead><tr><th>Pengukuran</th><th>Awal</th><th>Akhir</th></tr></thead>
+<tbody>
+<tr><td>Tinggi halaman pada lebar 390 px</td><td>13.328 px</td><td>10.228 px</td></tr>
+<tr><td>Performa Lighthouse mobile</td><td>46</td><td>62</td></tr>
+<tr><td>Aksesibilitas Lighthouse mobile</td><td>96</td><td>100</td></tr>
+<tr><td>Largest Contentful Paint</td><td>9,6 dtk</td><td>3,4 dtk</td></tr>
+<tr><td>Total Blocking Time</td><td>2.330 ms</td><td>2.760 ms</td></tr>
+<tr><td>Cumulative Layout Shift</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<p>Kedua pengukuran Lighthouse menggunakan build produksi di localhost dengan simulasi mobile. Skor dapat berubah antarpercobaan. Dua berkas JavaScript terbesar untuk 3D masih berukuran total sekitar 1,1 MB. Waktu pemblokiran utas utama tetap tinggi. Belum ada pengukuran di ponsel fisik.</p>
+<ul>
+<li>Build Next.js, pemeriksaan TypeScript, dan pemeriksaan perubahan Git berhasil. Proyek tidak menyediakan skrip lint atau test.</li>
+<li>Tidak ada gulir horizontal di lebar 320, 375, 390, 430, 768, 1.024, 1.280, 1.366, 1.440, dan 1.920 px.</li>
+<li>Playwright memeriksa filter, lima accordion, pergantian kartu, drag lanyard, tautan CV, tombol salin saat berhasil dan gagal, menu sentuh, navigasi Tab dan Escape, mode pengurangan gerakan, serta daftar Milestones tanpa JavaScript.</li>
+</ul>
+<h2>Konten yang masih dibutuhkan</h2>
+<p>Studi kasus TobaUlaon, Pardede Catering, dan Readify menunggu data dari Ines tentang masalah, proses, pertimbangan desain, perubahan sebelum dan sesudah, serta hasil pengujian. Dua diagram tahapan kerja merangkum kontribusi yang tercatat untuk Pardede Catering dan Rumah Kreatif Toba. Berkas tangkapan layar asli untuk kedua proyek dapat ditambahkan melalui <code>preview</code>. Ilustrasi Milestones masih dipakai sampai foto atau sertifikat tersedia.</p>
+<details><summary>Berkas yang berubah dan bagian yang dipertahankan</summary>
+<ul>
+<li><code>src/data/portfolio.ts</code> dan <code>README.md</code> memuat struktur konten serta petunjuk pengisian.</li>
+<li><code>src/components/sections/</code> memuat perubahan pada AboutSection, ContactSection, ExperienceSection, HeroSection, ProjectsSection, SkillsSection, dan Tour3DSection, termasuk CSS Hero dan Tour.</li>
+<li><code>src/components/ui/</code> memuat perubahan ProjectCard, SectionHeader, dan MediaLightbox. MarqueeRow, DecryptedText, dan SpotlightCard dihapus karena sudah tidak dipakai.</li>
+<li><code>src/components/layout/</code> mencakup FloatingNavbar dan Footer. Gaya global berada di <code>src/app/globals.css</code>. Dua belas SVG tersedia di <code>public/logos/</code>.</li>
+<li>Bingkai seleksi dan animasi nama, komponen Lanyard3D, palet plum, skala judul, isi bio, filter, serta kompensasi gulir accordion dipertahankan. Tidak ada dependensi baru.</li>
+<li>Peringatan internal THREE.Clock dan inisialisasi Rapier masih muncul. Next.js memakai localhost untuk metadataBase karena domain publik belum ditentukan.</li>
+</ul></details>
+</main>
+<script>
+const section=document.querySelector('#section'), size=document.querySelector('#size')
+function render(){
+  document.querySelector('.pair').classList.toggle('phone',size.value==='390')
+  document.querySelectorAll('figure').forEach((fig,i)=>{
+    const src=(i?'after':'before')+'-'+size.value+'-'+section.value+'.jpg'
+    fig.querySelector('a').href=src
+    fig.querySelector('img').src=src
+    fig.querySelector('img').alt=section.selectedOptions[0].text+' '+(i?'setelah':'sebelum')+' perbaikan'
+  })
+}
+section.onchange=size.onchange=render
+render()
+</script>
+</html>

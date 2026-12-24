@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Media } from "@/data/portfolio";
 import { MediaPlaceholder } from "./MediaPlaceholder";
@@ -19,6 +19,7 @@ type Props = {
  * Video di-unmount saat ganti slide/tutup modal sehingga audio otomatis berhenti.
  */
 export function MediaLightbox({ open, onClose, items, title }: Props) {
+  const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState(1);
   const [mounted, setMounted] = useState(false);
@@ -63,7 +64,7 @@ export function MediaLightbox({ open, onClose, items, title }: Props) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: reduced ? 0 : 0.25 }}
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -74,7 +75,7 @@ export function MediaLightbox({ open, onClose, items, title }: Props) {
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: reduced ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="absolute right-4 top-4 z-20 flex items-center gap-2">
@@ -98,7 +99,7 @@ export function MediaLightbox({ open, onClose, items, title }: Props) {
                   initial={{ opacity: 0, x: dir * 40 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: dir * -40 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: reduced ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
                   className="flex h-full w-full flex-col items-center justify-center gap-3"
                 >
                   <div className="aspect-[9/16] h-full max-h-full overflow-hidden rounded-xl bg-black">
@@ -152,7 +153,7 @@ export function MediaLightbox({ open, onClose, items, title }: Props) {
                   aria-label={`Slide ${i + 1}`}
                 >
                   {i === index && (
-                    <motion.span layoutId="lightbox-dot" className="absolute inset-0 rounded-full bg-violet" />
+                    <motion.span layoutId={reduced ? undefined : "lightbox-dot"} className="absolute inset-0 rounded-full bg-violet" />
                   )}
                 </button>
               ))}

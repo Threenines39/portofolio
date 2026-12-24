@@ -16,7 +16,7 @@ function SkillLogo({ name, slug, abbr }: Skill) {
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`https://cdn.simpleicons.org/${slug}`} alt="" className="h-5 w-5" onError={() => setFailed(true)} />
+    <img src={`https://cdn.simpleicons.org/${slug}`} loading="lazy" decoding="async" alt="" className="h-5 w-5" onError={() => setFailed(true)} />
   );
 }
 
@@ -31,8 +31,8 @@ function SkillCard(skill: Skill) {
 
 export function SkillsSection() {
   return (
-    <section id="skills" className="scroll-mt-8 py-24 md:py-28">
-      <div className="mx-auto max-w-6xl px-6 md:px-12">
+    <section id="skills" className="section-space">
+      <div className="section-shell">
         <SectionHeader
           align="center"
           gradientBar={false}
@@ -45,7 +45,7 @@ export function SkillsSection() {
           subtitle="Design tools I work in every day, plus the languages and frameworks that keep my designs buildable."
         />
       </div>
-      <div className="mx-auto mt-12 max-w-5xl space-y-4">
+      <div className="mx-auto mt-7 max-w-5xl space-y-2 md:mt-10">
         <MarqueeRow duration={32} className="py-2">
           {skillsRowA.map((s) => (
             <SkillCard key={s.name} {...s} />
@@ -58,18 +58,18 @@ export function SkillsSection() {
         </MarqueeRow>
       </div>
 
-      <ul className="mx-auto mt-14 grid max-w-6xl gap-4 px-6 sm:grid-cols-2 md:px-12 lg:grid-cols-3">
+      <ul className="section-shell mt-8 grid gap-3 sm:grid-cols-2 md:mt-11 md:gap-4 lg:grid-cols-3">
         {skillGroups.map((g) => (
-          <li key={g.title} className="rounded-2xl border border-white/10 bg-surface p-5 text-slate-200">
-            <p className="flex items-center gap-2.5 text-sm font-bold text-white">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/5 text-violet-300">
-                <Icon name={g.icon} className="h-3.5 w-3.5" />
+          <li key={g.title} className="settle rounded-2xl border border-white/10 bg-surface p-5 text-slate-200 md:p-6">
+            <h3 className="flex items-center gap-3 font-bold text-white">
+              <span className="grid size-8 place-items-center rounded-lg bg-violet/15 text-violet-300">
+                <Icon name={g.icon} className="size-4" />
               </span>
               {g.title}
-            </p>
+            </h3>
             <ul className="mt-4 flex flex-wrap gap-1.5">
               {g.items.map((item) => (
-                <li key={item} className="rounded-md bg-white/5 px-2 py-1 font-mono text-[0.68rem] text-slate-300">
+                <li key={item} className="rounded-md bg-white/5 px-2 py-1 font-mono text-xs text-slate-200">
                   {item}
                 </li>
               ))}

@@ -1,66 +1,79 @@
 "use client";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { Project } from "@/data/portfolio";
-import { MediaPlaceholder } from "./MediaPlaceholder";
 import { GithubIcon } from "./Icon";
 
 type Props = { project: Project; open: boolean; onToggle: () => void; index: number };
 
 /** Kartu case study gelap. Header + 4 KPI selalu tampil; detail lengkap muncul saat dibuka. */
 export function ProjectCard({ project: p, open, onToggle, index }: Props) {
+  const reduced = useReducedMotion();
+  const detailId = `detail-${p.id}`;
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="relative overflow-hidden rounded-2xl border border-white/10 bg-surface text-slate-200 shadow-[0_20px_50px_-20px_rgba(46,2,73,0.45)]"
-    >
-      {/* aksen kiri saat terbuka */}
+    <article className="relative overflow-hidden rounded-2xl border border-white/10 bg-surface text-slate-200 shadow-[0_18px_40px_-26px_#2e024980]">
       <span
-        className={`absolute left-0 top-0 h-full w-[3px] bg-gradient-to-b from-violet-400 via-violet to-magenta transition-opacity duration-300 ${
-          open ? "opacity-100" : "opacity-40"
-        }`}
+        aria-hidden
+        className={`absolute inset-y-0 left-0 w-[3px] bg-linear-to-b from-violet-400 via-violet to-magenta transition-opacity duration-300 ${open ? "opacity-100" : "opacity-40"}`}
       />
 
-      <button
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex w-full items-start gap-6 p-6 text-left md:p-8"
-      >
-        <div className="min-w-0 flex-1">
-          <p className="eyebrow text-[0.65rem] text-slate-400">
-            {p.categories.join(" · ")} · {p.period}
-          </p>
-          <h3 className="mt-2 text-xl font-bold leading-tight text-white md:text-2xl">{p.title}</h3>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {p.stack.map((s) => (
-              <span key={s} className="rounded-md bg-white/5 px-2 py-0.5 font-mono text-[0.7rem] text-slate-300">
-                {s}
-              </span>
-            ))}
+      <div className={`group relative grid items-center gap-5 p-5 sm:p-7 lg:gap-8 lg:p-8 ${p.preview ? "md:grid-cols-[minmax(0,1fr)_36%]" : ""}`}>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs font-semibold text-violet-300">
+            <span className="tracking-widest" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+            <span className="h-px w-7 bg-violet-300/50" />
+            <span className="text-slate-300">{p.period}</span>
           </div>
+          <p className="eyebrow mt-4 text-[0.67rem] tracking-[0.08em] text-violet-300 sm:text-xs">
+            {p.categories.join(" · ")}
+          </p>
+          <h3 className="mt-2 text-[clamp(1.3rem,2.2vw,1.9rem)] leading-[1.2] font-bold tracking-[-0.025em] text-pretty text-white">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={open ? detailId : undefined}
+              onClick={onToggle}
+              className="text-left after:absolute after:inset-0 after:z-10"
+            >
+              {p.title}
+            </button>
+          </h3>
+          <ul className="mt-4 flex flex-wrap gap-1.5">
+            {p.stack.map((s) => (
+              <li key={s} className="rounded-md border border-white/10 bg-white/5 px-2 py-1 font-mono text-[0.7rem] text-slate-200">
+                {s}
+              </li>
+            ))}
+          </ul>
+          <span aria-hidden className="mt-5 inline-flex items-center gap-2.5 text-sm font-semibold text-violet-200 transition-colors group-hover:text-white">
+            <span className={`grid size-7 place-items-center rounded-full transition-colors duration-200 group-hover:bg-violet group-focus-within:bg-violet ${open ? "bg-violet" : "bg-violet/25"}`}>
+              <ChevronDown className={`size-4 text-white transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+            </span>
+            {open ? "Hide details" : "View details"}
+          </span>
         </div>
-        <div className="hidden h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-white/10 sm:block">
-          <MediaPlaceholder src={p.preview?.src} alt="" dark variant={index} className="object-left-top" />
-        </div>
-        <motion.span
-          animate={{ rotate: open ? 180 : 0 }}
-          transition={{ duration: 0.2 }}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/5 text-slate-300"
-        >
-          <ChevronDown className="h-4 w-4" />
-        </motion.span>
-      </button>
+        {p.preview && (
+          <div className="preview-in overflow-hidden rounded-xl border border-white/15 bg-surface-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={p.preview.src}
+              alt=""
+              width={p.preview.width}
+              height={p.preview.height}
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-full transition-transform duration-700 ease-out-quart motion-safe:group-hover:scale-[1.035]"
+            />
+          </div>
+        )}
+      </div>
 
-      <div className="grid grid-cols-2 gap-3 px-6 pb-6 md:grid-cols-4 md:px-8">
+      <div className="mx-4 mb-5 grid grid-cols-2 gap-x-3 gap-y-5 border-t border-white/15 pt-5 sm:mx-7 sm:mb-7 md:grid-cols-4 lg:mx-8 lg:gap-6">
         {p.kpis.map((k) => (
-          <div key={k.label} className="rounded-xl border border-white/5 bg-surface-3 p-4">
-            <p className="text-lg font-extrabold leading-tight text-white md:text-xl">{k.value}</p>
-            <p className="eyebrow mt-1 text-[0.6rem] text-violet-300">{k.label}</p>
-            <p className="mt-1 text-xs text-slate-400">{k.desc}</p>
+          <div key={k.label} className="min-w-0 [overflow-wrap:anywhere]">
+            <p className="font-extrabold leading-tight tracking-tight text-white max-[370px]:text-sm lg:text-xl">{k.value}</p>
+            <p className="eyebrow mt-1.5 text-[0.65rem] tracking-[0.09em] text-violet-300 sm:text-[0.6875rem]">{k.label}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-[0.8125rem]">{k.desc}</p>
           </div>
         ))}
       </div>
@@ -69,26 +82,27 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
         {open && (
           <motion.div
             key="detail"
+            id={detailId}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+            transition={{ duration: reduced ? 0 : 0.44, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="space-y-8 px-6 pb-8 md:px-8">
+            <div className="mx-5 space-y-7 border-t border-white/15 pt-6 pb-8 sm:mx-7 lg:mx-8">
               <div>
-                <p className="eyebrow text-[0.65rem] text-slate-400">Project Overview</p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">{p.overview}</p>
+                <p className="eyebrow text-violet-300">Project Overview</p>
+                <p className="mt-2 max-w-[76ch] text-[0.9375rem] leading-relaxed text-slate-200">{p.overview}</p>
               </div>
 
               {p.preview && (
                 <figure>
-                  <p className="eyebrow text-[0.65rem] text-slate-400">Design Preview</p>
+                  <p className="eyebrow text-violet-300">Design Preview</p>
                   <a
                     href={p.preview.src}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 block overflow-hidden rounded-xl border border-white/10 bg-white/5 transition hover:border-violet-400/50"
+                    className="preview-in mt-3 block overflow-hidden rounded-xl border border-white/10 bg-white/5 transition hover:border-violet-400/50"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -110,10 +124,10 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
               )}
 
               <div>
-                <p className="eyebrow text-[0.65rem] text-slate-400">My Contributions</p>
+                <p className="eyebrow text-violet-300">My Contributions</p>
                 <ol className="mt-4 space-y-3">
                   {p.contributions.map((c, i) => (
-                    <li key={c} className="flex gap-3 text-sm leading-relaxed text-slate-300">
+                    <li key={c} className="flex gap-3 max-w-[76ch] text-[0.9375rem] leading-relaxed text-slate-200">
                       <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-violet text-[0.65rem] font-bold text-white shadow-[0_0_0_3px_rgba(124,58,237,0.2)]">
                         {i + 1}
                       </span>
@@ -124,7 +138,7 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
               </div>
 
               <div>
-                <p className="eyebrow text-[0.65rem] text-slate-400">Skills Demonstrated</p>
+                <p className="eyebrow text-violet-300">Skills Demonstrated</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {p.skills.map((s) => (
                     <span key={s} className="rounded-md border border-violet-400/25 bg-violet-400/10 px-2.5 py-1 font-mono text-[0.7rem] text-violet-200">
@@ -148,6 +162,6 @@ export function ProjectCard({ project: p, open, onToggle, index }: Props) {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.article>
+    </article>
   );
 }

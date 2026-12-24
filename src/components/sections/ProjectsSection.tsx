@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { projectCategories, projects } from "@/data/portfolio";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ProjectCard } from "@/components/ui/ProjectCard";
@@ -9,56 +9,78 @@ type Cat = (typeof projectCategories)[number];
 
 export function ProjectsSection() {
   const [cat, setCat] = useState<Cat>("All");
+  const reduced = useReducedMotion();
   // Semua kartu tertutup di awal; pengunjung membuka sendiri kartu yang ingin dilihat.
   const [openId, setOpenId] = useState<string | null>(null);
+  const previousId = useRef<string | null>(null);
   const list = cat === "All" ? projects : projects.filter((p) => p.categories.includes(cat));
 
+  // Saat beralih ke proyek di bawahnya, imbangi tinggi panel yang menyusut
+  // agar judul pilihan tidak ikut terangkat keluar layar.
+  useLayoutEffect(() => {
+    const previous = previousId.current;
+    previousId.current = openId;
+    if (!previous || !openId || previous === openId) return;
+    const closing = document.getElementById(`detail-${previous}`);
+    const opening = document.getElementById(`detail-${openId}`);
+    if (!closing || !opening || !(closing.compareDocumentPosition(opening) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+
+    let height = closing.offsetHeight;
+    const observer = new ResizeObserver(() => {
+      const next = closing.offsetHeight;
+      if (next < height) window.scrollBy({ top: next - height, behavior: "instant" });
+      height = next;
+      if (!height) observer.disconnect();
+    });
+    observer.observe(closing);
+    return () => observer.disconnect();
+  }, [openId, cat]);
+
   return (
-    <section id="projects" className="mx-auto max-w-6xl scroll-mt-8 px-6 py-24 md:px-12 md:py-28">
+    <section id="projects" className="section-shell section-space border-t border-plum/15">
       <SectionHeader
         eyebrow="Projects"
         title="My Academic Projects."
         subtitle="Web and mobile interfaces from my studies — from user flows and wireframes to tested UI."
       />
 
-      <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects by category">
+      <div className="mt-7 flex flex-col gap-4 lg:mt-10 lg:flex-row lg:items-center lg:justify-between">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label="Filter projects by category">
           {projectCategories.map((c) => (
             <button
               key={c}
-              role="tab"
-              aria-selected={cat === c}
+              aria-pressed={cat === c}
               onClick={() => setCat(c)}
-              className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                cat === c ? "text-white" : "bg-white/60 text-plum hover:bg-white"
+              className={`relative min-h-11 rounded-full px-2 py-2 text-xs font-bold transition-colors duration-200 sm:px-4 sm:text-[0.82rem] ${
+                cat === c ? "text-white" : "bg-white/55 text-plum ring-1 ring-plum/10 hover:bg-white"
               }`}
             >
               {cat === c && (
-                <motion.span layoutId="project-filter" className="absolute inset-0 rounded-full bg-plum" transition={{ duration: 0.3 }} />
+                <motion.span layoutId={reduced ? undefined : "project-filter"} className="absolute inset-0 rounded-full bg-plum" transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} />
               )}
               <span className="relative">{c}</span>
             </button>
           ))}
         </div>
-        <p className="font-mono text-xs text-body/70">
+        <p role="status" className="font-mono text-xs text-body">
           {list.length} {list.length === 1 ? "project" : "projects"} <span className="mx-2 text-body/30">|</span> UI/UX first
         </p>
       </div>
 
-      <motion.div layout className="mt-8 space-y-5">
-        <AnimatePresence mode="popLayout">
-          {list.map((p, i) => (
+      <div className="relative mt-6 space-y-5 [overflow-anchor:none] md:mt-8 md:space-y-7">
+        <AnimatePresence initial={false} mode="popLayout">
+          {list.map((p) => (
             <motion.div
               key={p.id}
-              layout
+              layout={reduced ? false : "position"}
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: reduced ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}
             >
               <ProjectCard
                 project={p}
-                index={i}
+                index={projects.indexOf(p)}
                 open={openId === p.id}
                 onToggle={() => setOpenId((id) => (id === p.id ? null : p.id))}
               />
@@ -70,9 +92,9 @@ export function ProjectsSection() {
             No projects in this category yet.
           </p>
         )}
-      </motion.div>
+      </div>
 
-      <p className="mx-auto mt-12 max-w-md text-center text-xs leading-relaxed text-body/70">
+      <p className="mx-auto mt-8 max-w-md text-center text-sm leading-relaxed text-balance text-body">
         All projects were completed as part of my studies at Institut Teknologi Del.
       </p>
     </section>

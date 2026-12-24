@@ -11,6 +11,9 @@ import { ContactSection } from "@/components/sections/ContactSection";
 export default function Home() {
   return (
     <>
+      <a href="#top" className="fixed top-3 left-3 z-[60] -translate-y-[200%] rounded-full bg-white px-5 py-3 text-plum focus:translate-y-0">
+        Skip to content
+      </a>
       <FloatingNavbar />
       <main>
         <HeroSection />

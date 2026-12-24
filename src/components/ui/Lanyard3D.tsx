@@ -5,9 +5,10 @@
  * memerlukan file .glb — foto dan teks kartu diambil dari `profile` di data/portfolio.ts.
  * Kartu dapat di-drag dan akan berayun kembali secara alami.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas, extend, useFrame, type ThreeElement } from "@react-three/fiber";
+import { Canvas, extend, useFrame, useThree, type ThreeElement } from "@react-three/fiber";
+import { useInView, useReducedMotion } from "motion/react";
 import { Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import {
   BallCollider,
@@ -35,10 +36,13 @@ declare module "@react-three/fiber" {
 
 const CARD_W = 1.6;
 const CARD_H = 2.25;
+const CLIP_X = -0.15;
+const CLIP_Y = CARD_H / 2 + 0.33;
 
 /* ---------- Tekstur prosedural ---------- */
 
 function useCardTexture() {
+  const invalidate = useThree((state) => state.invalidate);
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 640;
@@ -81,20 +85,30 @@ function useCardTexture() {
         const dh = photo.height * s;
         ctx.drawImage(photo, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
       } else {
+        // Gunakan inisial profil dan bentuk dari ikon situs bila foto belum tersedia.
         const g = ctx.createLinearGradient(px, py, px + pw, py + ph);
-        g.addColorStop(0, "#c4b5fd");
-        g.addColorStop(0.5, "#e9d5ff");
-        g.addColorStop(1, "#a5f3fc");
+        g.addColorStop(0, "#260442");
+        g.addColorStop(1, "#6d28d9");
         ctx.fillStyle = g;
         ctx.fillRect(px, py, pw, ph);
-        // siluet placeholder
-        ctx.fillStyle = "rgba(59,7,100,0.25)";
+        ctx.strokeStyle = "#a78bfa";
+        ctx.lineWidth = 20;
+        for (const radius of [162, 207, 252]) {
+          ctx.beginPath();
+          ctx.arc(px + 90, py + ph, radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.lineWidth = 33;
         ctx.beginPath();
-        ctx.arc(px + pw / 2, py + 230, 90, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(px + 300, py + 90, 115, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#ec4899";
         ctx.beginPath();
-        ctx.ellipse(px + pw / 2, py + ph + 40, 190, 260, 0, Math.PI, 0);
+        ctx.arc(px + 112, py + 122, 37, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 150px sans-serif";
+        ctx.fillText(profile.initials, px + pw / 2, py + 355, pw - 50);
       }
       ctx.restore();
 
@@ -118,6 +132,7 @@ function useCardTexture() {
       ctx.fillText(profile.role.toUpperCase(), W / 2, 840, W - 80);
 
       texture.needsUpdate = true;
+      invalidate();
     };
 
     draw();
@@ -126,8 +141,9 @@ function useCardTexture() {
       img.crossOrigin = "anonymous";
       img.onload = () => draw(img);
       img.src = profile.cardPhoto;
+      return () => { img.onload = null; };
     }
-  }, [texture]);
+  }, [texture, invalidate]);
 
   return texture;
 }
@@ -156,7 +172,17 @@ function useBandTexture() {
 
 /* ---------- Band + kartu ---------- */
 
-function Band({ maxSpeed = 50, minSpeed = 0 }) {
+function Band({ reduced }: { reduced: boolean }) {
+  const size = useThree((state) => state.size);
+  const camera = useThree((state) => state.camera);
+  const invalidate = useThree((state) => state.invalidate);
+  // Batasi lebar kartu pada tablet potret, tanpa mengubah panjang sendi fisika.
+  const zoom = Math.min(1, 2.35 * size.width / size.height, 1000 / size.height);
+  useLayoutEffect(() => {
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, invalidate, zoom]);
   const band = useRef<THREE.Mesh>(null);
   const fixed = useRef<RapierRigidBody>(null!);
   const j1 = useRef<RapierRigidBody>(null!);
@@ -192,15 +218,21 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
   useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 1]);
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1]);
   useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1]);
-  useSphericalJoint(j3, card, [[0, 0, 0], [0, CARD_H / 2 + 0.33, 0]]);
+  useSphericalJoint(j3, card, [[0, 0, 0], [CLIP_X, CLIP_Y, 0]]);
 
   useEffect(() => {
-    if (!hovered) return;
+    if (!hovered && !dragged) return;
+    const previous = document.body.style.cursor;
     document.body.style.cursor = dragged ? "grabbing" : "grab";
     return () => {
-      document.body.style.cursor = "auto";
+      document.body.style.cursor = previous;
     };
   }, [hovered, dragged]);
+
+  useEffect(() => () => {
+    cardTexture.dispose();
+    bandTexture.dispose();
+  }, [bandTexture, cardTexture]);
 
   useFrame((state, delta) => {
     if (dragged) {
@@ -222,46 +254,56 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
       const body = key === "j1" ? j1.current : j2.current;
       const t = body.translation();
       const cur = (lerped.current[key] ??= new THREE.Vector3(t.x, t.y, t.z));
-      const target = new THREE.Vector3(t.x, t.y, t.z);
+      const target = vec.set(t.x, t.y, t.z);
       const clamped = Math.max(0.1, Math.min(1, cur.distanceTo(target)));
-      cur.lerp(target, dt * (minSpeed + clamped * (maxSpeed - minSpeed)));
+      cur.lerp(target, Math.min(1, dt * clamped * 50));
     });
 
     curve.points[0].copy(j3.current.translation() as THREE.Vector3);
     curve.points[1].copy(lerped.current.j2!);
     curve.points[2].copy(lerped.current.j1!);
     curve.points[3].copy(fixed.current.translation() as THREE.Vector3);
+    curve.points[3].y = Math.max(curve.points[3].y, 3.1 / zoom);
     (band.current?.geometry as unknown as MeshLineGeometry | undefined)?.setPoints(curve.getPoints(32));
 
     // kartu cenderung kembali menghadap depan
     ang.copy(card.current.angvel() as THREE.Vector3);
     rot.copy(card.current.rotation() as unknown as THREE.Vector3);
-    card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z }, true);
+    card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z }, false);
   });
 
   return (
     <>
       <group position={[0, 4, 0]}>
         <RigidBody ref={fixed} {...segmentProps} type="fixed" />
-        <RigidBody position={[0.5, 0, 0]} ref={j1} {...segmentProps}>
+        <RigidBody position={[0, -1, 0]} ref={j1} {...segmentProps}>
           <BallCollider args={[0.1]} />
         </RigidBody>
-        <RigidBody position={[1, 0, 0]} ref={j2} {...segmentProps}>
+        <RigidBody position={[0, -2, 0]} ref={j2} {...segmentProps}>
           <BallCollider args={[0.1]} />
         </RigidBody>
-        <RigidBody position={[1.5, 0, 0]} ref={j3} {...segmentProps}>
+        <RigidBody position={[0, -3, 0]} ref={j3} {...segmentProps}>
           <BallCollider args={[0.1]} />
         </RigidBody>
-        <RigidBody position={[2, 0, 0]} ref={card} {...segmentProps} type={dragged ? "kinematicPosition" : "dynamic"}>
+        <RigidBody
+          position={[reduced ? 0 : 0.52, -3 - CLIP_Y, 0]}
+          rotation={[0, 0, reduced ? Math.atan2(CLIP_X, CLIP_Y) : 0.1]}
+          ref={card}
+          {...segmentProps}
+          type={dragged ? "kinematicPosition" : "dynamic"}
+        >
           <CuboidCollider args={[CARD_W / 2, CARD_H / 2, 0.01]} />
           <group
             onPointerOver={() => hover(true)}
             onPointerOut={() => hover(false)}
+            onPointerCancel={() => drag(false)}
             onPointerUp={(e) => {
               (e.target as Element).releasePointerCapture?.(e.pointerId);
               drag(false);
             }}
             onPointerDown={(e) => {
+              e.stopPropagation();
+              invalidate();
               (e.target as Element).setPointerCapture?.(e.pointerId);
               const t = card.current.translation();
               drag(new THREE.Vector3().copy(e.point).sub(new THREE.Vector3(t.x, t.y, t.z)));
@@ -274,7 +316,7 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
             {/* sisi depan bertekstur */}
             <mesh position={[0, 0, 0.0165]}>
               <planeGeometry args={[CARD_W - 0.06, CARD_H - 0.06]} />
-              <meshPhysicalMaterial map={cardTexture} clearcoat={1} clearcoatRoughness={0.2} roughness={0.6} />
+              <meshBasicMaterial map={cardTexture} toneMapped={false} />
             </mesh>
             {/* sisi belakang */}
             <mesh position={[0, 0, -0.0165]} rotation={[0, Math.PI, 0]}>
@@ -282,11 +324,11 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
               <meshStandardMaterial color="#2e0249" roughness={0.6} />
             </mesh>
             {/* klip logam */}
-            <mesh position={[0, CARD_H / 2 + 0.08, 0]}>
+            <mesh position={[CLIP_X, CARD_H / 2 + 0.08, 0]}>
               <boxGeometry args={[0.36, 0.16, 0.06]} />
               <meshStandardMaterial color="#b8b4c4" metalness={0.9} roughness={0.25} />
             </mesh>
-            <mesh position={[0, CARD_H / 2 + 0.24, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <mesh position={[CLIP_X, CARD_H / 2 + 0.24, 0]} rotation={[0, 0, Math.PI / 2]}>
               <torusGeometry args={[0.09, 0.025, 12, 24]} />
               <meshStandardMaterial color="#b8b4c4" metalness={0.9} roughness={0.25} />
             </mesh>
@@ -298,11 +340,11 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
         <meshLineMaterial
           color="white"
           depthTest={false}
-          resolution={new THREE.Vector2(1000, 1000)}
+          resolution={new THREE.Vector2(size.width, size.height)}
           useMap={1}
           map={bandTexture}
-          repeat={new THREE.Vector2(-4, 1)}
-          lineWidth={1}
+          repeat={new THREE.Vector2(-1.25, 1)}
+          lineWidth={1.85 * zoom}
         />
       </mesh>
     </>
@@ -312,17 +354,22 @@ function Band({ maxSpeed = 50, minSpeed = 0 }) {
 type Props = { className?: string; gravity?: [number, number, number] };
 
 export default function Lanyard3D({ className = "", gravity = [0, -40, 0] }: Props) {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const inView = useInView(wrapper);
+  const reduced = useReducedMotion();
+
   return (
-    <div className={className}>
+    <div ref={wrapper} className={className}>
       <Canvas
-        camera={{ position: [0, 0, 30], fov: 16 }}
-        dpr={[1, 2]}
+        camera={{ position: [0, 0, 30], fov: 11.65 }}
+        frameloop={inView ? "demand" : "never"}
+        dpr={[1, 1.5]}
         gl={{ alpha: true, antialias: true }}
         onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), 0)}
       >
         <ambientLight intensity={Math.PI} />
         <Physics gravity={gravity} timeStep={1 / 60} interpolate>
-          <Band />
+          <Band reduced={!!reduced} />
         </Physics>
         <Environment blur={0.75}>
           <Lightformer intensity={2} color="white" position={[0, -1, 5]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />

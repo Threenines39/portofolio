@@ -7,7 +7,7 @@ const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+_-
 type Props = { text: string; speed?: number; className?: string; replayOnHover?: boolean };
 
 /** Teks acak yang "terdekripsi" huruf demi huruf dari kiri ke kanan (pola DecryptedText React Bits). */
-export function DecryptedText({ text, speed = 45, className, replayOnHover = true }: Props) {
+export function DecryptedText({ text, speed = 32, className, replayOnHover = true }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduce = useReducedMotion();
@@ -17,14 +17,12 @@ export function DecryptedText({ text, speed = 45, className, replayOnHover = tru
   useEffect(() => {
     if (!inView || reduce) return;
     let revealed = 0;
-    let tick = 0;
     const id = setInterval(() => {
-      tick++;
-      if (tick % 2 === 0) revealed++;
+      revealed += Math.ceil(text.length / 14);
       setDisplay(
         text
           .split("")
-          .map((c, i) => (i < revealed || c === " " ? c : CHARS[Math.floor(Math.random() * CHARS.length)]))
+          .map((c, i) => (i < revealed || i >= revealed + 3 || c === " " ? c : CHARS[Math.floor(Math.random() * CHARS.length)]))
           .join("")
       );
       if (revealed >= text.length) clearInterval(id);
@@ -36,10 +34,10 @@ export function DecryptedText({ text, speed = 45, className, replayOnHover = tru
     <span
       ref={ref}
       className={className}
-      aria-label={text}
       onMouseEnter={replayOnHover ? () => setRun((r) => r + 1) : undefined}
     >
-      <span aria-hidden>{display}</span>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>{reduce ? text : display}</span>
     </span>
   );
 }

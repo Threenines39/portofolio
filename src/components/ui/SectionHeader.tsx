@@ -1,6 +1,3 @@
-"use client";
-import { motion } from "motion/react";
-
 type Props = {
   eyebrow: string;
   title: React.ReactNode;
@@ -13,25 +10,19 @@ type Props = {
 export function SectionHeader({ eyebrow, title, subtitle, align = "left", gradientBar = true }: Props) {
   const center = align === "center";
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={center ? "text-center" : ""}
-    >
-      <div className={`eyebrow flex items-center gap-3 text-violet-deep/80 ${center ? "justify-center" : ""}`}>
-        <span className="h-px w-8 bg-violet-deep/50" />
+    <div className={center ? "text-center" : ""}>
+      <div className={`eyebrow flex items-center gap-3 text-violet-deep ${center ? "justify-center" : ""}`}>
+        <span className="h-px w-8 bg-violet-deep/60" />
         {eyebrow}
         {center && <span className="h-px w-8 bg-violet-deep/50" />}
       </div>
-      <h2 className="mt-4 text-[clamp(2rem,3.8vw,3.25rem)] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink">
+      <h2 className="section-title mt-3 text-[clamp(1.85rem,4.45vw,3.75rem)] font-extrabold leading-[1.08] tracking-[-0.045em] text-balance text-ink">
         {title}
       </h2>
       {gradientBar && (
-        <div className={`gradient-signature mt-3 h-[3px] w-full max-w-md rounded-full ${center ? "mx-auto" : ""}`} />
+        <div className={`gradient-signature mt-4 h-[3px] w-2/5 max-w-56 rounded-full ${center ? "mx-auto" : ""}`} />
       )}
-      {subtitle && <p className="mt-4 text-[0.95rem] text-body/80">{subtitle}</p>}
-    </motion.div>
+      {subtitle && <p className={`mt-4 max-w-[66ch] text-[clamp(0.95rem,1.3vw,1.075rem)] leading-relaxed text-pretty text-body ${center ? "mx-auto text-balance" : ""}`}>{subtitle}</p>}
+    </div>
   );
 }

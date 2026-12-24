@@ -112,7 +112,9 @@ export function Tour3DSection() {
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const scrolled = useTransform(scrollYProgress, scrollRange, [0, last]);
   const smooth = useSpring(scrolled, { stiffness: 140, damping: 28, mass: 0.6 });
-  const camera = reducedMotion ? scrolled : smooth;
+  // Saat gerakan dikurangi, ganti kartu langsung tanpa perjalanan kamera.
+  const stepped = useTransform(scrolled, Math.round);
+  const camera = reducedMotion ? stepped : smooth;
 
   useMotionValueEvent(camera, "change", (position) => {
     setActive(clamp(0, last, Math.round(position)));
@@ -165,7 +167,12 @@ export function Tour3DSection() {
           </button>
           <p aria-live="polite" aria-atomic="true">
             {milestones[active].title}
-            <span className={styles.counter}>{active + 1} / {count}</span>
+            <span className={styles.counter}>
+              {active + 1} / {count}
+              <span className={styles.progress} aria-hidden>
+                <span style={{ transform: `scaleX(${(active + 1) / count})` }} />
+              </span>
+            </span>
           </p>
           <button type="button" aria-label="Next milestone" disabled={active === last} onClick={() => goTo(active + 1)}>
             <ChevronRight aria-hidden="true" />

@@ -23,6 +23,7 @@
   overflow: hidden;
   color: var(--ink);
   background:
+    linear-gradient(to bottom, var(--color-canvas) 0%, transparent 15%, transparent 85%, var(--color-canvas-2)),
     radial-gradient(ellipse at 22% 10%, #fff5fb66, transparent 51%),
     radial-gradient(ellipse at 83% 72%, #c9bcf262, transparent 47%),
     radial-gradient(ellipse at center, #f3effa 4%, #e5ddf2 48%, #d7cde8 78%, #cbbde3);
@@ -30,7 +31,13 @@
 
 /* Navbar hanya muncul ketika pengguna menggulir ke atas. */
 :global([data-navbar-visible="true"] + main) .stage {
-  --clearance: max(0px, 5rem - 5svh);
+  --clearance: max(0px, 5rem - clamp(1.25rem, 5svh, 4rem));
+}
+
+@media (min-width: 48rem) {
+  :global([data-navbar-visible="true"] + main) .stage {
+    --clearance: max(0px, 5.625rem - clamp(1.25rem, 5svh, 4rem));
+  }
 }
 
 .particles,
@@ -76,12 +83,13 @@
 .heading {
   padding: clamp(0.4rem, 1.3svh, 1rem) clamp(1rem, 3.3svh, 2.25rem);
   background: #ffffff96;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(6px);
   transform: translateY(var(--clearance));
   transition: transform 350ms ease;
 }
 
 .heading p {
+  color: var(--color-violet-deep);
   margin-bottom: 0.23em;
   font: 700 clamp(0.55rem, 1.44svh, 0.78rem)/1.25 var(--font-mono);
   letter-spacing: 0.2em;
@@ -208,9 +216,30 @@
 }
 
 .dock .counter {
-  font: 700 0.8em/1 var(--font-mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  font: 700 max(0.675rem, 0.8em)/1.3 var(--font-mono);
   letter-spacing: 0.12em;
   color: #6b5a88;
+}
+
+.progress {
+  display: block;
+  width: 4.25rem;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #e5dceb;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-violet);
+  transform-origin: left;
+  transition: transform 320ms var(--ease-out-quart);
 }
 
 .dock button {
@@ -252,6 +281,7 @@
 }
 
 @media (max-width: 38rem) {
+  .particles span:nth-child(even) { display: none; }
   .heading { padding: min(1.5svh, 0.8rem) 1.1rem; }
   .heading p { font-size: 0.6rem; }
   .dock {
@@ -267,11 +297,44 @@
 
 @media (max-width: 24rem) {
   .dock {
-    --control: 2.125rem;
+    --control: 2.5rem;
     gap: 0.125rem;
     padding: 0.45rem 0.35rem;
   }
-  .dock p { font-size: 0.65rem; }
+}
+
+@media (max-height: 32.5rem) and (min-width: 33rem) {
+  .track { --stage-height: max(100svh, 20rem); }
+  .stage { --card-width: min(48vw, 21rem); padding-block: 0.5rem; }
+  :global([data-navbar-visible="true"] + main) .stage { --clearance: 4.875rem; }
+  .scene { transform: translateY(calc(0.45 * var(--clearance))); }
+  .heading { padding-block: 0.4rem; }
+  .heading p { font-size: 0.54rem; }
+  .heading h2 { font-size: 1rem; }
+  .frame {
+    display: grid;
+    grid-template-columns: 37% 1fr;
+    gap: 0.25rem 0.65rem;
+    padding: 0.7rem;
+  }
+  .photo { grid-row: span 2; align-self: center; }
+  .year { font-size: 0.5rem; }
+  .frame h3 { align-self: end; margin: 0; }
+  .frame p { margin: 0; }
+}
+
+@media (max-height: 22rem) and (min-width: 33rem) {
+  .heading { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.37rem; }
+  .heading p { margin-bottom: 0; }
+  .scene { inset-block-end: 3%; }
+  .dock { padding-block: 0.2rem; }
+}
+
+@media (scripting: none) {
+  .track, .stage { height: auto; }
+  .scene { position: static; display: grid; gap: 2rem; padding-block: 3rem; transform: none; }
+  .card { position: static; transform: none !important; opacity: 1 !important; }
+  .dock, .frame button { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

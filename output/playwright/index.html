@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perbandingan tampilan portofolio Threenines</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f1fa;color:#260442;font:16px/1.5 system-ui,sans-serif}
+  main{max-width:1800px;margin:auto;padding:clamp(16px,4vw,60px)}
+  header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+  header{justify-content:space-between;gap:20px}
+  h1{margin:0;font-size:clamp(1.5rem,3vw,2.4rem);letter-spacing:-.05em;line-height:1.1}
+  p{margin:.5rem 0 0;color:#584568;font-size:.93rem}
+  select,button{font:inherit;font-size:.9rem;font-weight:600;border:1px solid #c7b8d3;border-radius:12px;padding:.65rem;background:white;color:inherit;cursor:pointer}
+  button{background:#3b0764;color:white;border:0;width:44px}
+  button:hover{background:#6d28d9}
+  #pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:var(--limit);margin:32px auto 0}
+  figure{margin:0}
+  figcaption{font-size:.8rem;font-family:monospace;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+  img{display:block;width:100%;border-radius:12px;box-shadow:0 7px 25px #26044214}
+  @media(max-width:700px){#pair{grid-template-columns:minmax(0,1fr)}nav{gap:6px}select{max-width:calc(100vw - 140px)}}
+</style>
+<main>
+  <header>
+    <div>
+      <h1>Portofolio Threenines</h1>
+      <p>Pilih lebar layar dan bagian halaman. Klik gambar untuk melihat ukuran aslinya.</p>
+    </div>
+    <nav aria-label="Pilih tangkapan layar">
+      <button id="prev" aria-label="Sebelumnya">←</button>
+      <select aria-label="Lebar layar dan bagian halaman" id="shot">
+    <optgroup label="1440 px">
+      <option value="1440-top">1440 px · Hero</option>
+      <option value="1440-about">1440 px · About</option>
+      <option value="1440-tour">1440 px · Highlights</option>
+      <option value="1440-skills">1440 px · Skills</option>
+      <option value="1440-projects">1440 px · Projects</option>
+      <option value="1440-detail">1440 px · Detail proyek</option>
+      <option value="1440-experience">1440 px · Experience</option>
+      <option value="1440-contact">1440 px · Contact</option>
+      <option value="1440-footer">1440 px · Footer</option>
+    </optgroup>
+    <optgroup label="390 px">
+      <option value="390-top">390 px · Hero</option>
+      <option value="390-tour">390 px · Highlights</option>
+      <option value="390-projects">390 px · Projects</option>
+      <option value="390-detail">390 px · Detail proyek</option>
+      <option value="390-contact">390 px · Contact</option>
+    </optgroup>
+    <optgroup label="768 px">
+      <option value="768-top">768 px · Hero</option>
+      <option value="768-projects">768 px · Projects</option>
+    </optgroup>
+    <optgroup label="320 px">
+      <option value="320-top">320 px · Hero</option>
+      <option value="320-projects">320 px · Projects</option>
+    </optgroup>
+      </select>
+      <button id="next" aria-label="Berikutnya">→</button>
+    </nav>
+  </header>
+  <div id="pair">
+    <figure><figcaption>Sebelum</figcaption><a href="before/1440-top.jpg"><img src="before/1440-top.jpg" alt="Tampilan awal"></a></figure>
+    <figure><figcaption>Sesudah</figcaption><a href="after/1440-top.jpg"><img src="after/1440-top.jpg" alt="Tampilan baru"></a></figure>
+  </div>
+</main>
+<script>
+  const menu = document.getElementById('shot');
+  const pair = document.getElementById('pair');
+  function render() {
+    pair.style.setProperty('--limit', (parseInt(menu.value,10)*2+24)+'px');
+    pair.querySelectorAll('a').forEach((a,i)=>{
+      a.href=(i?'after/':'before/')+menu.value+'.jpg';
+      a.firstElementChild.src=a.href;
+      a.firstElementChild.alt=(i?'Sesudah, ':'Sebelum, ')+menu.selectedOptions[0].text;
+    });
+    location.hash=menu.value;
+  }
+  function change(direction) {
+    menu.selectedIndex=(menu.selectedIndex+direction+menu.length)%menu.length;
+    render();
+  }
+  document.getElementById('prev').onclick=()=>change(-1);
+  document.getElementById('next').onclick=()=>change(1);
+  menu.onchange=render;
+  function load() {
+    menu.value=location.hash.slice(1);
+    if(menu.selectedIndex<0)menu.selectedIndex=0;
+    render();
+  }
+  window.onhashchange=load;
+  load();
+</script>
+</html>
